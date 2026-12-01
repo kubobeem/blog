@@ -1,12 +1,19 @@
-import html, json, os, re
+import html, json, os, re, subprocess
 from collections import Counter
 from urllib.parse import quote as urlquote
+import email.utils
+from datetime import datetime, timezone, timedelta
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 POSTS = os.path.join(BASE, "posts")
 INDEX = os.path.join(BASE, "index.html")
 TAG_RE = re.compile(r"^<!--\s*tags:\s*(.+?)\s*-->\s*$", re.M)
 DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
+SITE = "https://kubobeem.tech"
+OG_IMAGE = "https://kubobeem.tech/images/og.png"
+FEED = os.path.join(BASE, "feed.xml")
+SITEMAP = os.path.join(BASE, "sitemap.xml")
+ROBOTS = os.path.join(BASE, "robots.txt")
 
 items = []
 for name in sorted(os.listdir(POSTS), reverse=True):
@@ -32,12 +39,15 @@ ordered = sorted(items, key=lambda it: (slug_of(it).startswith("pin-"), slug_of(
 def esc(s):
     return html.escape(s, quote=True)
 
+def date_label(s):
+    m = DATE_RE.match(s)
+    return m.group(1) if m else "固定"
+
+# 一覧のリンクは静的記事ページ（/<slug>/）へ。#slug だと Google は1ページ扱いになる。
 entries = []
 for it in ordered:
     s = slug_of(it)
-    m = DATE_RE.match(s)
-    date = m.group(1) if m else "固定"
-    entries.append(f'<li style="--i:{len(entries)}"><span class="date">{date}</span><a href="#{esc(s)}">{esc(it["title"])}</a></li>')
+    entries.append(f'<li style="--i:{len(entries)}"><span class="date">{date_label(s)}</span><a href="/{esc(s)}/">{esc(it["title"])}</a></li>')
 list_html = '<ul class="entries">' + "".join(entries) + "</ul>"
 
 counts = Counter()
@@ -48,7 +58,7 @@ def tag_href(t):
     return urlquote(t, safe="-_.!~*'()")
 
 tag_html = "".join(
-    f'<li style="--i:{i}"><a href="#tag/{tag_href(t)}">{esc(t)}</a> ({n})</li>'
+    f'<li style="--i:{i}"><a href="/tag/{tag_href(t)}/">{esc(t)}</a> ({n})</li>'
     for i, (t, n) in enumerate(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
 )
 
@@ -65,14 +75,8 @@ open(INDEX, "w", encoding="utf-8", newline="\n").write(page)
 
 print(f"{len(items)} posts -> posts.json + index.html prerendered")
 
-# RSS feed (feed.xml)。チャンネル画像は kubobeem.me の og:image (kuboes.ninja/og.png)。
-# 各記事の最初の画像があれば description に <img> で入れる。日付なし(pin-)は除外。
-import email.utils
-from datetime import datetime, timezone, timedelta
-
-OG_IMAGE = "https://kuboes.ninja/og.png"
-FEED = os.path.join(BASE, "feed.xml")
-
+# RSS feed (feed.xml)。各記事の最初の画像があれば media:thumbnail に入れる。
+# 日付なし(pin-)は除外。
 def rss_date(date_str):
     dt = datetime.strptime(date_str, "%Y-%m-%d").replace(tzinfo=timezone(timedelta(hours=9)))
     return email.utils.format_datetime(dt)
@@ -111,8 +115,20 @@ def abs_url(src):
     if src.startswith("http"):
         return src
     if src.startswith("/"):
-        return "https://kubobeem.tech" + src
-    return "https://kubobeem.tech/" + src
+        return SITE + src
+    return SITE + "/" + src
+
+def media_type(url):
+    u = url.lower()
+    if u.endswith(".png"):
+        return "image/png"
+    if u.endswith((".jpg", ".jpeg")):
+        return "image/jpeg"
+    if u.endswith(".gif"):
+        return "image/gif"
+    if u.endswith(".webp"):
+        return "image/webp"
+    return "image/png"
 
 feed_items = []
 for it in ordered:
@@ -124,34 +140,43 @@ for it in ordered:
     md_path = os.path.join(POSTS, s + ".md")
     md_text = open(md_path, encoding="utf-8").read() if os.path.exists(md_path) else ""
     desc_text, img_src = excerpt_and_image(md_text)
-    link = f"https://kubobeem.tech/#{s}"
-    desc_html = ""
-    # 画像がない記事は og:image を入れる（RSSで画像が表示されるように）
-    img = img_src if img_src else OG_IMAGE
-    desc_html += f'<p><img src="{esc(abs_url(img))}" alt=""></p>'
+    link = f"{SITE}/{s}/"
+    img = abs_url(img_src) if img_src else OG_IMAGE
+    desc_html = f'<p><img src="{esc(img)}" alt=""></p>'
     if desc_text:
         desc_html += f"<p>{esc(desc_text)}</p>"
     if not desc_html:
         desc_html = f"<p>{esc(it['title'])}</p>"
+    cats = "".join(f"\n    <category>{esc(t)}</category>" for t in it["tags"])
+    if img == OG_IMAGE:
+        media = (f'\n    <media:thumbnail url="{esc(img)}" width="1280" height="720" />'
+                 f'\n    <media:content url="{esc(img)}" type="image/png" medium="image" width="1280" height="720" />')
+    else:
+        media = (f'\n    <media:thumbnail url="{esc(img)}" />'
+                 f'\n    <media:content url="{esc(img)}" type="{media_type(img)}" medium="image" />')
     feed_items.append(f"""  <item>
     <title>{esc(it['title'])}</title>
     <link>{link}</link>
     <guid isPermaLink="false">{link}</guid>
-    <pubDate>{rss_date(date_str)}</pubDate>
-    <description><![CDATA[{desc_html}]]></description>
+    <pubDate>{rss_date(date_str)}</pubDate>{cats}
+    <description>{esc(desc_text or it['title'])}</description>
+    <content:encoded><![CDATA[{desc_html}]]></content:encoded>{media}
   </item>""")
 
+now_jst = datetime.now(timezone(timedelta(hours=9)))
 feed_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
   <title>日々のメモ</title>
-  <link>https://kubobeem.tech/</link>
+  <link>{SITE}/</link>
   <description>思ったことをだらだら書くだけのブログ。電子工作とプログラムと音楽。</description>
   <language>ja</language>
+  <lastBuildDate>{email.utils.format_datetime(now_jst)}</lastBuildDate>
+  <atom:link href="{SITE}/feed.xml" rel="self" type="application/rss+xml" />
   <image>
     <url>{OG_IMAGE}</url>
     <title>日々のメモ</title>
-    <link>https://kubobeem.tech/</link>
+    <link>{SITE}/</link>
   </image>
 {chr(10).join(feed_items)}
 </channel>
@@ -160,3 +185,171 @@ feed_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 with open(FEED, "w", encoding="utf-8", newline="\n") as f:
     f.write(feed_xml)
 print(f"feed.xml: {len(feed_items)} items")
+
+# ---- 静的記事ページ・タグページ・sitemap.xml（SEO: 記事ごとにURLを持たせる）----
+# 今まで記事は #slug の1ページSPAで、Google は全記事をトップ1ページとしか見なかった。
+# /<slug>/ の静的HTMLを出すことで、記事ごとに検索に当たるようになる。
+def render_md(path):
+    r = subprocess.run(["node", os.path.join(BASE, "render_md.js"), path],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"render_md failed: {path}\n{r.stderr}")
+    return r.stdout
+
+index_src = open(INDEX, encoding="utf-8").read()
+header_html = index_src[index_src.index("<header>"):index_src.index("</header>") + len("</header>")]
+sidebar_html = index_src[index_src.index('<aside class="side">'):index_src.index("</aside>") + len("</aside>")]
+footer_html = index_src[index_src.index("<footer>"):index_src.index("</footer>") + len("</footer>")]
+# 静的ページではカウンタ画像も即読み込み（app.js の遅延読み込みは使わない）
+sidebar_html = sidebar_html.replace('data-src="', 'src="')
+
+THEME_SCRIPT = """<script>
+(function(){var r=document.documentElement,b=document.getElementById('theme-toggle');
+function isDark(){return r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;}
+function label(){b.textContent=isDark()?'ライトにする':'ダークにする';}
+if(localStorage.getItem('theme'))r.dataset.theme=localStorage.getItem('theme');
+b.addEventListener('click',function(){r.dataset.theme=isDark()?'light':'dark';localStorage.setItem('theme',r.dataset.theme);label();});
+label();})();
+</script>"""
+
+def page_html(*, title, desc, canonical, og_type, og_image, og_dims, json_ld, main_html):
+    dims = ""
+    if og_dims:
+        dims = (f'\n<meta property="og:image:width" content="{og_dims[0]}">'
+                f'\n<meta property="og:image:height" content="{og_dims[1]}">')
+    return f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)} - 日々のメモ</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="{og_type}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{og_image}">{dims}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{og_image}">
+<link rel="alternate" type="application/rss+xml" title="日々のメモ" href="/feed.xml">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+{json_ld}
+</head>
+<body>
+<div class="wrap">
+{header_html}
+<div class="layout">
+<main id="posts">
+{main_html}
+</main>
+{sidebar_html}
+</div>
+{footer_html}
+</div>
+{THEME_SCRIPT}
+</body>
+</html>
+"""
+
+def json_ld(data):
+    return '<script type="application/ld+json">\n' + json.dumps(data, ensure_ascii=False) + "\n</script>"
+
+def write_page(rel_dir, html_text):
+    d = os.path.join(BASE, rel_dir)
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(html_text)
+
+def related_for(it):
+    scored = []
+    for other in items:
+        if other is it:
+            continue
+        n = len(set(other["tags"]) & set(it["tags"]))
+        if n > 0:
+            scored.append((n, slug_of(other), other))
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    return [x[2] for x in scored[:3]]
+
+n_pages = 0
+sitemap_urls = [(f"{SITE}/", None)]
+for it in items:
+    s = slug_of(it)
+    date_str = date_label(s) if DATE_RE.match(s) else ""
+    md_path = os.path.join(POSTS, s + ".md")
+    md_text = open(md_path, encoding="utf-8").read()
+    desc_text, img_src = excerpt_and_image(md_text)
+    img = abs_url(img_src) if img_src else OG_IMAGE
+    desc = desc_text or it["title"]
+    body = render_md(md_path)
+    tags_html = ""
+    if it["tags"]:
+        tags_html = '<p class="tags">タグ: ' + " ".join(
+            f'<a href="/tag/{tag_href(t)}/">{esc(t)}</a>' for t in it["tags"]) + "</p>"
+    rel = related_for(it)
+    rel_html = ""
+    if rel:
+        rel_html = '<p class="related">関連: ' + " / ".join(
+            f'<a href="/{esc(slug_of(x))}/">{esc(x["title"])}</a>' for x in rel) + "</p>"
+    main_html = f"""<article>
+  <h2>{esc(it['title'])}</h2>
+  <p class="date">{esc(date_str or '固定投稿')}</p>
+  {body}
+  {tags_html}
+  {rel_html}
+</article>
+<p class="back"><a href="/">&laquo; 記事一覧へ戻る</a></p>"""
+    ld_data = {"@context": "https://schema.org",
+               "@type": "BlogPosting" if date_str else "WebPage",
+               "headline": it["title"], "description": desc, "image": img,
+               "author": {"@type": "Person", "name": "kubobeem"},
+               "mainEntityOfPage": {"@type": "WebPage", "@id": f"{SITE}/{s}/"},
+               "inLanguage": "ja"}
+    if date_str:
+        ld_data["datePublished"] = f"{date_str}T00:00:00+09:00"
+    write_page(s, page_html(title=it["title"], desc=desc, canonical=f"{SITE}/{s}/",
+                            og_type="article", og_image=img,
+                            og_dims=(1280, 720) if img == OG_IMAGE else None,
+                            json_ld=json_ld(ld_data), main_html=main_html))
+    n_pages += 1
+    sitemap_urls.append((f"{SITE}/{s}/", date_str or None))
+
+# タグページ（/<tag>/<タグ>/）
+for t, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
+    hits = [it for it in ordered if t in it["tags"]]
+    entries_t = "".join(
+        f'<li style="--i:{i}"><span class="date">{date_label(slug_of(x))}</span><a href="/{esc(slug_of(x))}/">{esc(x["title"])}</a></li>'
+        for i, x in enumerate(hits))
+    main_html = (f"<h2>タグ: {esc(t)}</h2>\n<ul class=\"entries\">{entries_t}</ul>\n"
+                 f"<p class=\"back\"><a href=\"/\">&laquo; 記事一覧へ戻る</a></p>")
+    ld_data = {"@context": "https://schema.org", "@type": "CollectionPage",
+               "name": f"タグ: {t}", "description": f"「{t}」の記事一覧（{n}件）",
+               "mainEntityOfPage": {"@type": "WebPage", "@id": f"{SITE}/tag/{tag_href(t)}/"},
+               "inLanguage": "ja"}
+    write_page(f"tag/{tag_href(t)}", page_html(title=f"タグ: {t}", desc=f"「{t}」の記事一覧（{n}件） - 日々のメモ",
+                                              canonical=f"{SITE}/tag/{tag_href(t)}/", og_type="website",
+                                              og_image=OG_IMAGE, og_dims=(1280, 720),
+                                              json_ld=json_ld(ld_data), main_html=main_html))
+    n_pages += 1
+    sitemap_urls.append((f"{SITE}/tag/{tag_href(t)}/", None))
+
+# sitemap.xml
+sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+for loc, lastmod in sitemap_urls:
+    if lastmod:
+        sm.append(f"  <url><loc>{loc}</loc><lastmod>{lastmod}</lastmod></url>")
+    else:
+        sm.append(f"  <url><loc>{loc}</loc></url>")
+sm.append("</urlset>")
+with open(SITEMAP, "w", encoding="utf-8", newline="\n") as f:
+    f.write("\n".join(sm) + "\n")
+
+with open(ROBOTS, "w", encoding="utf-8", newline="\n") as f:
+    f.write("User-agent: *\nAllow: /\n\nSitemap: https://kubobeem.tech/sitemap.xml\n")
+
+print(f"static pages: {n_pages} (articles + tags), sitemap.xml: {len(sitemap_urls)} urls")

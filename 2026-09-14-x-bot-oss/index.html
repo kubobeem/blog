@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X の bot 運用を OSS パッケージにまとめた - 日々のメモ</title>
+<meta name="description" content="自分用に作っていた X の bot 運用（投稿・いいね・RT・返信）を、誰でも使えるパッケージ x-bot に整理して GitHub に出した。CLI は xbot。">
+<link rel="canonical" href="https://kubobeem.tech/2026-09-14-x-bot-oss/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="X の bot 運用を OSS パッケージにまとめた">
+<meta property="og:description" content="自分用に作っていた X の bot 運用（投稿・いいね・RT・返信）を、誰でも使えるパッケージ x-bot に整理して GitHub に出した。CLI は xbot。">
+<meta property="og:url" content="https://kubobeem.tech/2026-09-14-x-bot-oss/">
+<meta property="og:image" content="https://kubobeem.tech/images/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="X の bot 運用を OSS パッケージにまとめた">
+<meta name="twitter:description" content="自分用に作っていた X の bot 運用（投稿・いいね・RT・返信）を、誰でも使えるパッケージ x-bot に整理して GitHub に出した。CLI は xbot。">
+<meta name="twitter:image" content="https://kubobeem.tech/images/og.png">
+<link rel="alternate" type="application/rss+xml" title="日々のメモ" href="/feed.xml">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "X の bot 運用を OSS パッケージにまとめた", "description": "自分用に作っていた X の bot 運用（投稿・いいね・RT・返信）を、誰でも使えるパッケージ x-bot に整理して GitHub に出した。CLI は xbot。", "image": "https://kubobeem.tech/images/og.png", "author": {"@type": "Person", "name": "kubobeem"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://kubobeem.tech/2026-09-14-x-bot-oss/"}, "inLanguage": "ja", "datePublished": "2026-09-14T00:00:00+09:00"}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><a href="/">日々のメモ</a></h1>
+  <p class="desc">思ったことをだらだら書くだけのブログ</p>
+</header>
+<div class="layout">
+<main id="posts">
+<article>
+  <h2>X の bot 運用を OSS パッケージにまとめた</h2>
+  <p class="date">2026-09-14</p>
+  <p>自分用に作っていた X の bot 運用（投稿・いいね・RT・返信）を、誰でも使えるパッケージ <code>x-bot</code> に整理して GitHub に出した。CLI は <code>xbot</code>。</p>
+<h2>構成</h2>
+<ul>
+<li>Python パッケージ（<code>client</code> / <code>login</code> / <code>cli</code>）。<code>pip install -e .</code> で入る</li>
+<li>書き込みは twikit の fork（twifork 2.4.0、<code>impersonate=chrome</code>）を優先</li>
+<li>226 / 403 が返ったら Playwright の実ブラウザに自動でフォールバック</li>
+<li><code>.env</code> を自動で読む（<code>XBOT_COOKIES</code> / <code>XBOT_SCREEN_NAME</code> / <code>XBOT_WATCH</code>）</li>
+</ul>
+<h2>結果</h2>
+<ul>
+<li>unittest は 7/7 合格</li>
+<li>実環境で <code>check</code> と <code>tl</code> が成功（AUTH_OK）</li>
+<li>コミット6本で公開</li>
+<li>ついでに作った <code>index.html</code> は fxTwitter の API で @Japanese_gguf の投稿を無限スクロール表示する。34件 → 99件までロードして、返信22件も表示、コンソールエラー0</li>
+</ul>
+<h2>ハマったところ</h2>
+<ul>
+<li>twifork 2.4.0 で <code>get_timeline</code> が <code>Result</code> を直接返すようになっていた。<code>list(tl)</code> に直した</li>
+<li><code>urllib3</code> が依存に入っておらずテストが落ちる。pyproject に明示</li>
+<li>動画は twimg の直リンクが 403。サムネ＋▶で X へのリンクに変えた。画像は直リンクで通る</li>
+<li>fxTwitter に検索 API は無い。FxEmbed のソースを読んで <code>/2/profile/.../statuses</code> を見つけた</li>
+<li>ターミナルが cp932 で文字化けしてファイルが壊れたように見えた。UTF-8 で読み直したら無事だった</li>
+</ul>
+<p>※ Cookie を抜く手順が残っている時点で、誰でもは使えない。</p>
+
+  <p class="tags">タグ: <a href="/tag/X/">X</a> <a href="/tag/%E3%83%84%E3%83%BC%E3%83%AB/">ツール</a></p>
+  <p class="related">関連: <a href="/2026-10-17-ymm4-editor/">YMM4 のプロジェクトを編集する単一 HTML のエディタを作った</a> / <a href="/2026-09-13-xbot-auto/">X の bot をタスクスケジューラで回し続けるようにした</a></p>
+</article>
+<p class="back"><a href="/">&laquo; 記事一覧へ戻る</a></p>
+</main>
+<aside class="side">
+
+  <button id="theme-toggle" class="theme-toggle" type="button">ダークにする</button>
+
+  <h3>プロフィール</h3>
+  <p>
+    名前：kubobeem<br>
+    学生。電子工作とプログラムと音楽。<br>
+    更新は気分。
+  </p>
+
+  <h3>このブログについて</h3>
+  <p>
+    2010年ごろの個人ブログみたいな見た目で書いています。
+    記事は <code>posts/</code> の下の markdown ファイルです。
+  </p>
+
+  <h3>サイト</h3>
+  <ul>
+    <li><a href="https://kubobeem.me/">kubobeem.me</a></li>
+    <li><a href="https://kubobeem.tech/">kubobeem.tech</a></li>
+    <li><a href="https://kuboes.ninja/">kuboes.ninja</a></li>
+  </ul>
+
+  <h3>カテゴリ</h3>
+  <ul id="taglist"><!-- TAGS:START --><li style="--i:0"><a href="/tag/LLM/">LLM</a> (7)</li><li style="--i:1"><a href="/tag/%E9%9B%BB%E5%AD%90%E5%B7%A5%E4%BD%9C/">電子工作</a> (7)</li><li style="--i:2"><a href="/tag/Web/">Web</a> (5)</li><li style="--i:3"><a href="/tag/ESP32/">ESP32</a> (4)</li><li style="--i:4"><a href="/tag/MIDI/">MIDI</a> (3)</li><li style="--i:5"><a href="/tag/opencode/">opencode</a> (3)</li><li style="--i:6"><a href="/tag/%E3%81%93%E3%81%AE%E3%83%96%E3%83%AD%E3%82%B0/">このブログ</a> (3)</li><li style="--i:7"><a href="/tag/Android/">Android</a> (2)</li><li style="--i:8"><a href="/tag/Cloudflare/">Cloudflare</a> (2)</li><li style="--i:9"><a href="/tag/FreeToken/">FreeToken</a> (2)</li><li style="--i:10"><a href="/tag/GPU/">GPU</a> (2)</li><li style="--i:11"><a href="/tag/Linux/">Linux</a> (2)</li><li style="--i:12"><a href="/tag/X/">X</a> (2)</li><li style="--i:13"><a href="/tag/%E3%82%B0%E3%83%A9%E3%83%95%E3%82%A3%E3%83%83%E3%82%AF%E3%82%B9/">グラフィックス</a> (2)</li><li style="--i:14"><a href="/tag/%E3%83%84%E3%83%BC%E3%83%AB/">ツール</a> (2)</li><li style="--i:15"><a href="/tag/%E5%8B%95%E7%94%BB/">動画</a> (2)</li><li style="--i:16"><a href="/tag/%E8%87%AA%E5%8B%95%E5%8C%96/">自動化</a> (2)</li><li style="--i:17"><a href="/tag/Google/">Google</a> (1)</li><li style="--i:18"><a href="/tag/PC/">PC</a> (1)</li><li style="--i:19"><a href="/tag/%E3%82%B2%E3%83%BC%E3%83%A0/">ゲーム</a> (1)</li><li style="--i:20"><a href="/tag/%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB/">ターミナル</a> (1)</li><li style="--i:21"><a href="/tag/%E3%83%87%E3%82%B9%E3%82%AF%E3%83%88%E3%83%83%E3%83%97%E3%82%A2%E3%83%97%E3%83%AA/">デスクトップアプリ</a> (1)</li><li style="--i:22"><a href="/tag/%E3%83%8D%E3%82%BF/">ネタ</a> (1)</li><li style="--i:23"><a href="/tag/%E3%83%9E%E3%83%AB%E3%83%81%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88/">マルチエージェント</a> (1)</li><li style="--i:24"><a href="/tag/%E3%83%AA%E3%83%90%E3%83%BC%E3%82%B9%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E3%83%AA%E3%83%B3%E3%82%B0/">リバースエンジニアリング</a> (1)</li><li style="--i:25"><a href="/tag/%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM/">ローカルLLM</a> (1)</li><li style="--i:26"><a href="/tag/%E6%A9%9F%E6%A2%B0%E5%AD%A6%E7%BF%92/">機械学習</a> (1)</li><li style="--i:27"><a href="/tag/%E7%94%9F%E6%88%90AI/">生成AI</a> (1)</li><li style="--i:28"><a href="/tag/%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83/">開発環境</a> (1)</li><li style="--i:29"><a href="/tag/%E9%9F%B3%E6%A5%BD/">音楽</a> (1)</li><!-- TAGS:END --></ul>
+
+  <h3>アクセスカウンタ</h3>
+  <p class="counter"><img src="https://count.getloli.com/@kubobeem?name=kubobeem&amp;theme=random&amp;padding=7&amp;offset=0&amp;align=top&amp;scale=1&amp;pixelated=1&amp;darkmode=auto" alt="アクセスカウンタ" loading="lazy" decoding="async"></p>
+
+  <h3>リンク</h3>
+  <ul>
+    <li><a href="/">記事一覧</a></li>
+    <li><a href="https://github.com/kubobeem">GitHub</a></li>
+    <li><a href="https://x.com/qa_a_aa">X (@qa_a_aa)</a></li>
+  </ul>
+
+</aside>
+</div>
+<footer>
+  Copyright (C) 2026 kubobeem. All rights reserved.
+</footer>
+</div>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('theme-toggle');
+function isDark(){return r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;}
+function label(){b.textContent=isDark()?'ライトにする':'ダークにする';}
+if(localStorage.getItem('theme'))r.dataset.theme=localStorage.getItem('theme');
+b.addEventListener('click',function(){r.dataset.theme=isDark()?'light':'dark';localStorage.setItem('theme',r.dataset.theme);label();});
+label();})();
+</script>
+</body>
+</html>

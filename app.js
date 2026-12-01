@@ -102,8 +102,8 @@ function currentSlug() {
   return parts[parts.length - 1] === "tag" ? "tag/" + last : last;
 }
 
-const tagLink = (t) => `<a href="#tag/${encodeURIComponent(t)}">${esc(t)}</a>`;
-const entry = (p, i) => `<li style="--i:${i}"><span class="date">${esc(p.date || "固定")}</span><a href="#${esc(p.slug)}">${esc(p.title)}</a></li>`;
+const tagLink = (t) => `<a href="/tag/${encodeURIComponent(t)}/">${esc(t)}</a>`;
+const entry = (p, i) => `<li style="--i:${i}"><span class="date">${esc(p.date || "固定")}</span><a href="/${esc(p.slug)}/">${esc(p.title)}</a></li>`;
 const list = (posts) => `<ul class="entries">${posts.map(entry).join("")}</ul>`;
 const back = `<p class="back"><a href="/">&laquo; 記事一覧へ戻る</a></p>`;
 
@@ -146,7 +146,7 @@ ${back}`;
   <p class="date">${esc(post.date || "固定投稿")}</p>
   ${parsed}
   ${post.tags.length ? `<p class="tags">タグ: ${post.tags.map(tagLink).join(" ")}</p>` : ""}
-  ${related.length ? `<p class="related">関連: ${related.map((x) => `<a href="#${esc(x.p.slug)}">${esc(x.p.title)}</a>`).join(" / ")}</p>` : ""}
+  ${related.length ? `<p class="related">関連: ${related.map((x) => `<a href="/${esc(x.p.slug)}/">${esc(x.p.title)}</a>`).join(" / ")}</p>` : ""}
 </article>
 ${back}`;
     // 記事の中身も上からだんだん出す

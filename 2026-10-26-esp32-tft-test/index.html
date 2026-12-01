@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32 で 2.8インチ TFT を点灯させた - 日々のメモ</title>
+<meta name="description" content="Amazon で買った 2.8インチ 240x320 の TFT がずっと箱に入ったままだったので、まず点灯だけ試した。コントローラの刻印が読めないので、定番の ILI9341 と決め打ち。">
+<link rel="canonical" href="https://kubobeem.tech/2026-10-26-esp32-tft-test/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ESP32 で 2.8インチ TFT を点灯させた">
+<meta property="og:description" content="Amazon で買った 2.8インチ 240x320 の TFT がずっと箱に入ったままだったので、まず点灯だけ試した。コントローラの刻印が読めないので、定番の ILI9341 と決め打ち。">
+<meta property="og:url" content="https://kubobeem.tech/2026-10-26-esp32-tft-test/">
+<meta property="og:image" content="https://kubobeem.tech/images/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ESP32 で 2.8インチ TFT を点灯させた">
+<meta name="twitter:description" content="Amazon で買った 2.8インチ 240x320 の TFT がずっと箱に入ったままだったので、まず点灯だけ試した。コントローラの刻印が読めないので、定番の ILI9341 と決め打ち。">
+<meta name="twitter:image" content="https://kubobeem.tech/images/og.png">
+<link rel="alternate" type="application/rss+xml" title="日々のメモ" href="/feed.xml">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "ESP32 で 2.8インチ TFT を点灯させた", "description": "Amazon で買った 2.8インチ 240x320 の TFT がずっと箱に入ったままだったので、まず点灯だけ試した。コントローラの刻印が読めないので、定番の ILI9341 と決め打ち。", "image": "https://kubobeem.tech/images/og.png", "author": {"@type": "Person", "name": "kubobeem"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://kubobeem.tech/2026-10-26-esp32-tft-test/"}, "inLanguage": "ja", "datePublished": "2026-10-26T00:00:00+09:00"}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><a href="/">日々のメモ</a></h1>
+  <p class="desc">思ったことをだらだら書くだけのブログ</p>
+</header>
+<div class="layout">
+<main id="posts">
+<article>
+  <h2>ESP32 で 2.8インチ TFT を点灯させた</h2>
+  <p class="date">2026-10-26</p>
+  <p>Amazon で買った 2.8インチ 240x320 の TFT がずっと箱に入ったままだったので、まず点灯だけ試した。コントローラの刻印が読めないので、定番の ILI9341 と決め打ち。</p>
+<ul>
+<li>ESP32 DevKit V1</li>
+<li>Arduino_GFX 1.6.9、40MHz、rotation 1 で 320x240</li>
+<li>arduino-cli でビルドして書込み、ログは pyserial で取る</li>
+</ul>
+<h2>結果</h2>
+<p>初回で点いた。Flash 330,944B（25%）、RAM 3,676B。</p>
+<p>計測値は次の通り。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全画面 fill</td>
+<td>2,256,169 px/s（約 36Mbps）</td>
+</tr>
+<tr>
+<td>アニメーション</td>
+<td>30,001ms / 1,808 フレーム</td>
+</tr>
+<tr>
+<td>フレームレート</td>
+<td>60fps（上限に張り付き）</td>
+</tr>
+<tr>
+<td>部分更新</td>
+<td>173,562 px/s</td>
+</tr>
+</tbody></table>
+<p>40MHz の理論値どおりの数字が出ている。目視でも単色・カラーバー・テキスト・スクロール全部正常。</p>
+<h2>ハマったところ</h2>
+<ul>
+<li><strong>バックライトの LED は 5V 必須。</strong> 3V3 につないだら 2.8V まで落ちて点かない。部品屋の付属資料に「LED→3V3」と書いてあったが、あれは嘘だった</li>
+<li>ブレッドボード経由だと 0.5V くらい平気で落ちる。配線が悪いのか電源が悪いのか分からなくなるので、最初は直結で試すべき</li>
+<li>COM5 が USB 不良（ERROR_GEN_FAILURE 31）で死んでいた。COM6 に変えたら通った</li>
+<li><code>init ok=1</code> は描画面が繋がっていなくても 1 を返す。この値だけ信じると、配線ミスを見逃す</li>
+</ul>
+<p>次は動画を出したい。</p>
+<p>※ <code>init ok=1</code> を見た瞬間が一番楽しい。その後の表示はおまけ。</p>
+
+  <p class="tags">タグ: <a href="/tag/%E9%9B%BB%E5%AD%90%E5%B7%A5%E4%BD%9C/">電子工作</a> <a href="/tag/ESP32/">ESP32</a></p>
+  <p class="related">関連: <a href="/2026-10-30-esp32-music/">ESP32 音楽プレイヤー、Bluetooth まで繋がってタッチで止まった</a> / <a href="/2026-10-28-esp32-mjpeg/">ESP32 で TFT に動画を出した（5.8fps）</a> / <a href="/2026-10-27-yt-tft-stream/">YouTube の映像を ESP32 の画面に、音はブラウザで</a></p>
+</article>
+<p class="back"><a href="/">&laquo; 記事一覧へ戻る</a></p>
+</main>
+<aside class="side">
+
+  <button id="theme-toggle" class="theme-toggle" type="button">ダークにする</button>
+
+  <h3>プロフィール</h3>
+  <p>
+    名前：kubobeem<br>
+    学生。電子工作とプログラムと音楽。<br>
+    更新は気分。
+  </p>
+
+  <h3>このブログについて</h3>
+  <p>
+    2010年ごろの個人ブログみたいな見た目で書いています。
+    記事は <code>posts/</code> の下の markdown ファイルです。
+  </p>
+
+  <h3>サイト</h3>
+  <ul>
+    <li><a href="https://kubobeem.me/">kubobeem.me</a></li>
+    <li><a href="https://kubobeem.tech/">kubobeem.tech</a></li>
+    <li><a href="https://kuboes.ninja/">kuboes.ninja</a></li>
+  </ul>
+
+  <h3>カテゴリ</h3>
+  <ul id="taglist"><!-- TAGS:START --><li style="--i:0"><a href="/tag/LLM/">LLM</a> (7)</li><li style="--i:1"><a href="/tag/%E9%9B%BB%E5%AD%90%E5%B7%A5%E4%BD%9C/">電子工作</a> (7)</li><li style="--i:2"><a href="/tag/Web/">Web</a> (5)</li><li style="--i:3"><a href="/tag/ESP32/">ESP32</a> (4)</li><li style="--i:4"><a href="/tag/MIDI/">MIDI</a> (3)</li><li style="--i:5"><a href="/tag/opencode/">opencode</a> (3)</li><li style="--i:6"><a href="/tag/%E3%81%93%E3%81%AE%E3%83%96%E3%83%AD%E3%82%B0/">このブログ</a> (3)</li><li style="--i:7"><a href="/tag/Android/">Android</a> (2)</li><li style="--i:8"><a href="/tag/Cloudflare/">Cloudflare</a> (2)</li><li style="--i:9"><a href="/tag/FreeToken/">FreeToken</a> (2)</li><li style="--i:10"><a href="/tag/GPU/">GPU</a> (2)</li><li style="--i:11"><a href="/tag/Linux/">Linux</a> (2)</li><li style="--i:12"><a href="/tag/X/">X</a> (2)</li><li style="--i:13"><a href="/tag/%E3%82%B0%E3%83%A9%E3%83%95%E3%82%A3%E3%83%83%E3%82%AF%E3%82%B9/">グラフィックス</a> (2)</li><li style="--i:14"><a href="/tag/%E3%83%84%E3%83%BC%E3%83%AB/">ツール</a> (2)</li><li style="--i:15"><a href="/tag/%E5%8B%95%E7%94%BB/">動画</a> (2)</li><li style="--i:16"><a href="/tag/%E8%87%AA%E5%8B%95%E5%8C%96/">自動化</a> (2)</li><li style="--i:17"><a href="/tag/Google/">Google</a> (1)</li><li style="--i:18"><a href="/tag/PC/">PC</a> (1)</li><li style="--i:19"><a href="/tag/%E3%82%B2%E3%83%BC%E3%83%A0/">ゲーム</a> (1)</li><li style="--i:20"><a href="/tag/%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB/">ターミナル</a> (1)</li><li style="--i:21"><a href="/tag/%E3%83%87%E3%82%B9%E3%82%AF%E3%83%88%E3%83%83%E3%83%97%E3%82%A2%E3%83%97%E3%83%AA/">デスクトップアプリ</a> (1)</li><li style="--i:22"><a href="/tag/%E3%83%8D%E3%82%BF/">ネタ</a> (1)</li><li style="--i:23"><a href="/tag/%E3%83%9E%E3%83%AB%E3%83%81%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88/">マルチエージェント</a> (1)</li><li style="--i:24"><a href="/tag/%E3%83%AA%E3%83%90%E3%83%BC%E3%82%B9%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E3%83%AA%E3%83%B3%E3%82%B0/">リバースエンジニアリング</a> (1)</li><li style="--i:25"><a href="/tag/%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM/">ローカルLLM</a> (1)</li><li style="--i:26"><a href="/tag/%E6%A9%9F%E6%A2%B0%E5%AD%A6%E7%BF%92/">機械学習</a> (1)</li><li style="--i:27"><a href="/tag/%E7%94%9F%E6%88%90AI/">生成AI</a> (1)</li><li style="--i:28"><a href="/tag/%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83/">開発環境</a> (1)</li><li style="--i:29"><a href="/tag/%E9%9F%B3%E6%A5%BD/">音楽</a> (1)</li><!-- TAGS:END --></ul>
+
+  <h3>アクセスカウンタ</h3>
+  <p class="counter"><img src="https://count.getloli.com/@kubobeem?name=kubobeem&amp;theme=random&amp;padding=7&amp;offset=0&amp;align=top&amp;scale=1&amp;pixelated=1&amp;darkmode=auto" alt="アクセスカウンタ" loading="lazy" decoding="async"></p>
+
+  <h3>リンク</h3>
+  <ul>
+    <li><a href="/">記事一覧</a></li>
+    <li><a href="https://github.com/kubobeem">GitHub</a></li>
+    <li><a href="https://x.com/qa_a_aa">X (@qa_a_aa)</a></li>
+  </ul>
+
+</aside>
+</div>
+<footer>
+  Copyright (C) 2026 kubobeem. All rights reserved.
+</footer>
+</div>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('theme-toggle');
+function isDark(){return r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;}
+function label(){b.textContent=isDark()?'ライトにする':'ダークにする';}
+if(localStorage.getItem('theme'))r.dataset.theme=localStorage.getItem('theme');
+b.addEventListener('click',function(){r.dataset.theme=isDark()?'light':'dark';localStorage.setItem('theme',r.dataset.theme);label();});
+label();})();
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>コマンド1個でニュースの縦型ショートを2本作るようにした - 日々のメモ</title>
+<meta name="description" content="AI と技術のニュースから、15〜30秒の縦型ショートをローカルで自動生成するパイプラインを作った。/news-video を叩くと2本出てくる。">
+<link rel="canonical" href="https://kubobeem.tech/2026-09-26-news-video/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="コマンド1個でニュースの縦型ショートを2本作るようにした">
+<meta property="og:description" content="AI と技術のニュースから、15〜30秒の縦型ショートをローカルで自動生成するパイプラインを作った。/news-video を叩くと2本出てくる。">
+<meta property="og:url" content="https://kubobeem.tech/2026-09-26-news-video/">
+<meta property="og:image" content="https://kubobeem.tech/images/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="コマンド1個でニュースの縦型ショートを2本作るようにした">
+<meta name="twitter:description" content="AI と技術のニュースから、15〜30秒の縦型ショートをローカルで自動生成するパイプラインを作った。/news-video を叩くと2本出てくる。">
+<meta name="twitter:image" content="https://kubobeem.tech/images/og.png">
+<link rel="alternate" type="application/rss+xml" title="日々のメモ" href="/feed.xml">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "コマンド1個でニュースの縦型ショートを2本作るようにした", "description": "AI と技術のニュースから、15〜30秒の縦型ショートをローカルで自動生成するパイプラインを作った。/news-video を叩くと2本出てくる。", "image": "https://kubobeem.tech/images/og.png", "author": {"@type": "Person", "name": "kubobeem"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://kubobeem.tech/2026-09-26-news-video/"}, "inLanguage": "ja", "datePublished": "2026-09-26T00:00:00+09:00"}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><a href="/">日々のメモ</a></h1>
+  <p class="desc">思ったことをだらだら書くだけのブログ</p>
+</header>
+<div class="layout">
+<main id="posts">
+<article>
+  <h2>コマンド1個でニュースの縦型ショートを2本作るようにした</h2>
+  <p class="date">2026-09-26</p>
+  <p>AI と技術のニュースから、15〜30秒の縦型ショートをローカルで自動生成するパイプラインを作った。<code>/news-video</code> を叩くと2本出てくる。</p>
+<h2>構成</h2>
+<ul>
+<li>Python の単一スクリプト <code>make.py</code>（collect / doctor / sfx / build）と <code>config.yaml</code></li>
+<li>収集は RSS 8本 + HN Algolia + arXiv。出力は <code>script.json</code>、<code>timings.json</code>、<code>state/history.json</code></li>
+<li>音声は VOICEVOX 0.25.1 の HTTP API（port 50021）に句ごとに投げて、<code>ffprobe</code> で実測長を取る。Whisper は使わない設計</li>
+<li>映像は ffmpeg。カット、libass で字幕を焼き込み、SFX のミックス、無音の検査まで</li>
+<li>台本は opencode 自身に書かせる。opencode 側はスキルとコマンドだけ</li>
+</ul>
+<h2>結果</h2>
+<ul>
+<li><code>doctor</code> は ALL OK、<code>collect</code> で8ソース39件、<code>build</code> で2本生成</li>
+<li>1本目: 17.47秒 / 18 beats（平均 0.97秒）、2本目: 13.80秒 / 11 beats（平均 1.25秒）、どちらも 1080x1920 の 30fps</li>
+<li>SFX は 16個 / 10個、無音の窓は 8/175 と 13/138</li>
+<li>ファイルサイズは 5.50MB→10.4MB、13.03MB→4.6MB と修正で動いた。字幕の焼き込みはピクセル差分 1.6% で確認</li>
+<li>履歴に2件記録（URL の重複は除外）</li>
+</ul>
+<h2>直したところ</h2>
+<ul>
+<li>生成した画像に崩れた英文が焼き込まれていて「謎画像」になっていた。記事内の実画像（og:image など）を主な光源に変えた。<code>logo</code> というキーワードで実画像を誤って除外していたのも直した</li>
+<li>横長画像を 9:16 で中央クロップしていて、巨大な文字の断片になっていた。contain + ぼかし背景（縮小してから拡大するとボケる）に変更</li>
+<li>冒頭のノイズの正体は <code>riser</code> に使っていた <code>anoisesrc</code> のホワイトノイズ。180Hz から 1.5kHz へのトーン掃引に変えた</li>
+<li>ffmpeg で <code>[fg]</code> ラベルを二重に使ってグラフが壊れていた。<code>split</code> に修正</li>
+<li>書き込みツールが日本語に無関係な中韓英の文字を混入させたので、codepoint 指定の置換と strict UTF-8 の検証で修復した</li>
+</ul>
+<p>尺の計算を音声の実測に寄せたのが効いていて、Whisper を挟まなくても字幕のタイミングは合う。ローカルだけで完結するのも良い。</p>
+<p>※ 2本作って満足した。回し続ける仕組みはまだ無い。</p>
+
+  <p class="tags">タグ: <a href="/tag/%E5%8B%95%E7%94%BB/">動画</a></p>
+  <p class="related">関連: <a href="/2026-08-30-minimax-h3/">8GB の GPU で動画生成を 176 秒から 55 秒にした</a></p>
+</article>
+<p class="back"><a href="/">&laquo; 記事一覧へ戻る</a></p>
+</main>
+<aside class="side">
+
+  <button id="theme-toggle" class="theme-toggle" type="button">ダークにする</button>
+
+  <h3>プロフィール</h3>
+  <p>
+    名前：kubobeem<br>
+    学生。電子工作とプログラムと音楽。<br>
+    更新は気分。
+  </p>
+
+  <h3>このブログについて</h3>
+  <p>
+    2010年ごろの個人ブログみたいな見た目で書いています。
+    記事は <code>posts/</code> の下の markdown ファイルです。
+  </p>
+
+  <h3>サイト</h3>
+  <ul>
+    <li><a href="https://kubobeem.me/">kubobeem.me</a></li>
+    <li><a href="https://kubobeem.tech/">kubobeem.tech</a></li>
+    <li><a href="https://kuboes.ninja/">kuboes.ninja</a></li>
+  </ul>
+
+  <h3>カテゴリ</h3>
+  <ul id="taglist"><!-- TAGS:START --><li style="--i:0"><a href="/tag/LLM/">LLM</a> (7)</li><li style="--i:1"><a href="/tag/%E9%9B%BB%E5%AD%90%E5%B7%A5%E4%BD%9C/">電子工作</a> (7)</li><li style="--i:2"><a href="/tag/Web/">Web</a> (5)</li><li style="--i:3"><a href="/tag/ESP32/">ESP32</a> (4)</li><li style="--i:4"><a href="/tag/MIDI/">MIDI</a> (3)</li><li style="--i:5"><a href="/tag/opencode/">opencode</a> (3)</li><li style="--i:6"><a href="/tag/%E3%81%93%E3%81%AE%E3%83%96%E3%83%AD%E3%82%B0/">このブログ</a> (3)</li><li style="--i:7"><a href="/tag/Android/">Android</a> (2)</li><li style="--i:8"><a href="/tag/Cloudflare/">Cloudflare</a> (2)</li><li style="--i:9"><a href="/tag/FreeToken/">FreeToken</a> (2)</li><li style="--i:10"><a href="/tag/GPU/">GPU</a> (2)</li><li style="--i:11"><a href="/tag/Linux/">Linux</a> (2)</li><li style="--i:12"><a href="/tag/X/">X</a> (2)</li><li style="--i:13"><a href="/tag/%E3%82%B0%E3%83%A9%E3%83%95%E3%82%A3%E3%83%83%E3%82%AF%E3%82%B9/">グラフィックス</a> (2)</li><li style="--i:14"><a href="/tag/%E3%83%84%E3%83%BC%E3%83%AB/">ツール</a> (2)</li><li style="--i:15"><a href="/tag/%E5%8B%95%E7%94%BB/">動画</a> (2)</li><li style="--i:16"><a href="/tag/%E8%87%AA%E5%8B%95%E5%8C%96/">自動化</a> (2)</li><li style="--i:17"><a href="/tag/Google/">Google</a> (1)</li><li style="--i:18"><a href="/tag/PC/">PC</a> (1)</li><li style="--i:19"><a href="/tag/%E3%82%B2%E3%83%BC%E3%83%A0/">ゲーム</a> (1)</li><li style="--i:20"><a href="/tag/%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB/">ターミナル</a> (1)</li><li style="--i:21"><a href="/tag/%E3%83%87%E3%82%B9%E3%82%AF%E3%83%88%E3%83%83%E3%83%97%E3%82%A2%E3%83%97%E3%83%AA/">デスクトップアプリ</a> (1)</li><li style="--i:22"><a href="/tag/%E3%83%8D%E3%82%BF/">ネタ</a> (1)</li><li style="--i:23"><a href="/tag/%E3%83%9E%E3%83%AB%E3%83%81%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88/">マルチエージェント</a> (1)</li><li style="--i:24"><a href="/tag/%E3%83%AA%E3%83%90%E3%83%BC%E3%82%B9%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%E3%83%AA%E3%83%B3%E3%82%B0/">リバースエンジニアリング</a> (1)</li><li style="--i:25"><a href="/tag/%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM/">ローカルLLM</a> (1)</li><li style="--i:26"><a href="/tag/%E6%A9%9F%E6%A2%B0%E5%AD%A6%E7%BF%92/">機械学習</a> (1)</li><li style="--i:27"><a href="/tag/%E7%94%9F%E6%88%90AI/">生成AI</a> (1)</li><li style="--i:28"><a href="/tag/%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83/">開発環境</a> (1)</li><li style="--i:29"><a href="/tag/%E9%9F%B3%E6%A5%BD/">音楽</a> (1)</li><!-- TAGS:END --></ul>
+
+  <h3>アクセスカウンタ</h3>
+  <p class="counter"><img src="https://count.getloli.com/@kubobeem?name=kubobeem&amp;theme=random&amp;padding=7&amp;offset=0&amp;align=top&amp;scale=1&amp;pixelated=1&amp;darkmode=auto" alt="アクセスカウンタ" loading="lazy" decoding="async"></p>
+
+  <h3>リンク</h3>
+  <ul>
+    <li><a href="/">記事一覧</a></li>
+    <li><a href="https://github.com/kubobeem">GitHub</a></li>
+    <li><a href="https://x.com/qa_a_aa">X (@qa_a_aa)</a></li>
+  </ul>
+
+</aside>
+</div>
+<footer>
+  Copyright (C) 2026 kubobeem. All rights reserved.
+</footer>
+</div>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('theme-toggle');
+function isDark(){return r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;}
+function label(){b.textContent=isDark()?'ライトにする':'ダークにする';}
+if(localStorage.getItem('theme'))r.dataset.theme=localStorage.getItem('theme');
+b.addEventListener('click',function(){r.dataset.theme=isDark()?'light':'dark';localStorage.setItem('theme',r.dataset.theme);label();});
+label();})();
+</script>
+</body>
+</html>
