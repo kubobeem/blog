@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 - 日々のメモ</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+<main>
+<div class="notfound">
+  <h2 id="title">404</h2>
+  <p><img id="cat" src="https://http.cat/404" alt="HTTP Cat" style="max-width:100%;height:auto"></p>
+  <p>ページが見つかりません。</p>
+  <p><a href="/">&laquo; 記事一覧へ戻る</a></p>
+</div>
+</main>
+</div>
+<script>
+  var code = new URLSearchParams(location.search).get("code") || "404";
+  if (/^\d{3}$/.test(code)) {
+    document.getElementById("cat").src = "https://http.cat/" + code;
+    document.getElementById("title").textContent = code;
+    document.title = code + " - 日々のメモ";
+  }
+</script>
+</body>
+</html>
