@@ -155,6 +155,7 @@ ${back}`;
   } else if (slug) {
     const html = `<div class="notfound">
   <h2>404</h2>
+  <p><img src="https://http.cat/404" alt="404 Not Found - HTTP Cat" style="max-width:100%;height:auto" loading="lazy"></p>
   <p>ページが見つかりません。</p>
   <p><code>${esc(slug)}</code> という記事は存在しません。URL を打ち間違えたか、記事を消したか、そのどちらかです。</p>
   <p><a href="/">&laquo; 記事一覧へ戻る</a></p>
