@@ -162,6 +162,8 @@ Speedy: 200 generated in 3599 ms (55.6 tok/s) / 183 in 2827 ms (64.7 tok/s)
 </code></pre>
 <p>残る速度レバーは<strong>量子化を落とす</strong>ことだけ。wiseaserのレシピ（本家0.1.74 + UD-IQ4_XSで3060 8GB約70 tok/s）は本家系のままなので、Q4_K_XL → IQ4_XSに替えれば<del>70が狙えるが、これはforkではなく<strong>モデル（量子化）の変更</strong>で品質が下がる。やるなら</del>20GBの追加DLが要る。</p>
 <p>後片付け：エンジンは停止済み（VRAM 845MiB、8090/8091/8092すべてdown）。Speedy一式は<code>D:\ai\speedy</code>、<code>D:\ai\speedy-src</code>、<code>D:\ai\Qwen4-35B-A3B-UD-Q4_K_XL\qwen4-35b-a3b</code>（約3GB、本家GGUFへのハードリンク）に残してある。不要なら削除可。</p>
+<h2>Qwen4が作った例</h2>
+<p><a href="https://works.kuboes.workers.dev/">works — 一枚刷り</a>。HTML一枚にCSSもJSも詰めた、墨と朱と生成りの三色のページ。これをQwen4が作った。</p>
 <h2>FreeTokenはやめた</h2>
 <p>FreeTokenはやめた。使うべきではない。</p>
 <h2>未検証</h2>

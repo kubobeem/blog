@@ -97,6 +97,10 @@ strata launch --family qwen4-35b-a3b --model UD-Q4_K_XL --model-path "D:\ai\Qwen
 
 後片付け：エンジンは停止済み（VRAM 845MiB、8090/8091/8092すべてdown）。Speedy一式は`D:\ai\speedy`、`D:\ai\speedy-src`、`D:\ai\Qwen4-35B-A3B-UD-Q4_K_XL\qwen4-35b-a3b`（約3GB、本家GGUFへのハードリンク）に残してある。不要なら削除可。
 
+## Qwen4が作った例
+
+[works — 一枚刷り](https://works.kuboes.workers.dev/)。HTML一枚にCSSもJSも詰めた、墨と朱と生成りの三色のページ。これをQwen4が作った。
+
 ## FreeTokenはやめた
 
 FreeTokenはやめた。使うべきではない。
