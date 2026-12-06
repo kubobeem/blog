@@ -350,10 +350,13 @@ for t, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
                "name": f"タグ: {t}", "description": f"「{t}」の記事一覧（{n}件）",
                "mainEntityOfPage": {"@type": "WebPage", "@id": f"{SITE}/tag/{tag_href(t)}/"},
                "inLanguage": "ja"}
-    write_page(f"tag/{tag_href(t)}", page_html(title=f"タグ: {t}", desc=f"「{t}」の記事一覧（{n}件） - 日々のメモ",
-                                              canonical=f"{SITE}/tag/{tag_href(t)}/", og_type="website",
-                                              og_image=OG_IMAGE, og_dims=(1280, 720),
-                                              json_ld=json_ld(ld_data), main_html=main_html))
+    # ディレクトリ名は日本語そのまま（URLは tag_href で %エンコードしたまま）。
+    # Pages は URL の %XX をデコードしてから探すので、ディレクトリ名が
+    # %E9%9B%BB... のままだと日本語タグが 404 になっていた（ASCII タグだけ動いた原因）。
+    write_page(f"tag/{t}", page_html(title=f"タグ: {t}", desc=f"「{t}」の記事一覧（{n}件） - 日々のメモ",
+                                     canonical=f"{SITE}/tag/{tag_href(t)}/", og_type="website",
+                                     og_image=OG_IMAGE, og_dims=(1280, 720),
+                                     json_ld=json_ld(ld_data), main_html=main_html))
     n_pages += 1
     sitemap_urls.append((f"{SITE}/tag/{tag_href(t)}/", None))
 
