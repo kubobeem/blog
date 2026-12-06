@@ -15,6 +15,24 @@ FEED = os.path.join(BASE, "feed.xml")
 SITEMAP = os.path.join(BASE, "sitemap.xml")
 ROBOTS = os.path.join(BASE, "robots.txt")
 
+# style.css を minify して全ページの <head> にインライン化する。
+# 外部 CSS の 1 RTT が消えて、HTML 1 往復だけで描画が始まる。
+# style.css 自体は残す（minify の元）。リンクはもうどこからも張らない。
+def minify_css(css: str) -> str:
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = re.sub(r"\s+", " ", css)
+    css = re.sub(r"\s*([{:;,}])\s*", r"\1", css)
+    return css.replace(";}", "}").strip()
+
+INLINE_CSS = minify_css(open(os.path.join(BASE, "style.css"), encoding="utf-8").read())
+INLINE_STYLE = f"<style data-inline>{INLINE_CSS}</style>"
+
+# 記事遷移をプリレンダリングする。Chrome/Edge ではホバーで裏読み込みされ、
+# クリックと同時に開く。moderate なので表示だけでは走らない。
+SPECULATION_RULES = """<script type="speculationrules">
+{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}
+</script>"""
+
 items = []
 for name in sorted(os.listdir(POSTS), reverse=True):
     if not name.endswith(".md"):
@@ -80,6 +98,11 @@ def replace_between(text, start, end, new):
 
 page = replace_between(page, "<!-- LIST:START -->", "<!-- LIST:END -->", "\n  " + list_html + "\n")
 page = replace_between(page, "<!-- TAGS:START -->", "<!-- TAGS:END -->", tag_html)
+# トップページも CSS インライン化 + Speculation Rules（何度走らせても同じ結果）。
+page = re.sub(r'<link rel="stylesheet" href="/style\.css">|<style data-inline>.*?</style>',
+              lambda _: INLINE_STYLE, page, count=1, flags=re.S)
+if "speculationrules" not in page:
+    page = page.replace("</body>", SPECULATION_RULES + "\n</body>", 1)
 open(INDEX, "w", encoding="utf-8", newline="\n").write(page)
 
 print(f"{len(items)} posts -> posts.json + index.html prerendered")
@@ -255,7 +278,7 @@ def page_html(*, title, desc, canonical, og_type, og_image, og_dims, json_ld, ma
 <meta name="twitter:image" content="{og_image}">
 <link rel="alternate" type="application/rss+xml" title="日々のメモ" href="/feed.xml">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/style.css">
+{INLINE_STYLE}
 {json_ld}
 </head>
 <body>
@@ -271,6 +294,7 @@ def page_html(*, title, desc, canonical, og_type, og_image, og_dims, json_ld, ma
 </div>
 {THEME_SCRIPT}
 {COUNTER_SCRIPT}
+{SPECULATION_RULES}
 </body>
 </html>
 """
