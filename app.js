@@ -105,6 +105,23 @@ function currentSlug() {
 const tagLink = (t) => `<a href="/tag/${encodeURIComponent(t)}/">${esc(t)}</a>`;
 const entry = (p, i) => `<li style="--i:${i}"><span class="date">${esc(p.date || "固定")}</span><a href="/${esc(p.slug)}/">${esc(p.title)}</a></li>`;
 const list = (posts) => `<ul class="entries">${posts.map(entry).join("")}</ul>`;
+// 一覧の初期表示は固定1件 + 新しい20件。残りは「もっと見る」で足す。
+// posts.json はボタンを押したときだけ取るので、低速回線でも初回は軽いまま。
+const PAGE_SIZE = 20;
+function listPage(posts) {
+  const shown = posts.slice(0, PAGE_SIZE + 1);
+  const remaining = posts.length - shown.length;
+  let html = `<ul class="entries">${shown.map(entry).join("")}</ul>`;
+  if (remaining > 0) html += `<p class="more"><button id="more-posts" type="button">もっと見る（残り${remaining}件）</button></p>`;
+  return html;
+}
+function wireMoreButton(posts) {
+  const btn = document.getElementById("more-posts");
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    document.getElementById("posts").innerHTML = list(posts);
+  });
+}
 const back = `<p class="back"><a href="/">&laquo; 記事一覧へ戻る</a></p>`;
 
 async function view(posts) {
@@ -163,10 +180,12 @@ ${back}`;
     if (main.innerHTML !== html) main.innerHTML = html;
     document.title = "404 - 日々のメモ";
   } else {
-    // 一覧は build.py が index.html に事前描画済み。同じ内容なら描き直さない（チラつき・ずれ防止）
-    const html = list(sorted);
+    // 一覧は build.py が index.html に 21件だけ事前描画済み。同じ内容なら描き直さない（チラつき・ずれ防止）
+    const paged = listPage(sorted);
     const cur = main.querySelector("ul.entries");
-    if (!cur || cur.outerHTML !== html) main.innerHTML = html;
+    const newUl = paged.slice(0, paged.indexOf("</ul>") + 5);
+    if (!cur || cur.outerHTML !== newUl) main.innerHTML = paged;
+    wireMoreButton(sorted);
     document.title = "日々のメモ";
   }
 }
@@ -208,7 +227,13 @@ async function onRoute() {
 (async () => {
   scheduleImageLoad(); // カウンタ等の画像は 3 秒後に読み込む
   // 一覧表示（slugなし）なら posts.json は取らない。HTML に一覧が入ってるから。
+  // 「もっと見る」だけ配線する。押したときだけ posts.json を取って残りを足す。
   if (!currentSlug()) {
+    const btn = document.getElementById("more-posts");
+    if (btn) btn.addEventListener("click", async () => {
+      const posts = await getPosts();
+      document.getElementById("posts").innerHTML = list(posts);
+    });
     addEventListener("hashchange", onRoute);
     return;
   }

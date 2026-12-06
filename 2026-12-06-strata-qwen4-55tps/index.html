@@ -84,9 +84,6 @@ KV streaming: 99.61% of 283530 block reads hit VRAM
 <pre><code>strata launch --family qwen4-35b-a3b --model UD-Q4_K_XL --model-path &quot;D:\ai\Qwen4-35B-A3B-UD-Q4_K_XL\UD-Q4_K_XL&quot; --context 131072 --mtp on --port 8090 --no-tui --yes
 </code></pre>
 <p>再開は<code>strata launch --status</code>、停止は<code>strata launch --stop</code>。既に落としたGGUFをそのまま使うので追加DLはゼロ、必要だったのはエンジン613MBだけ。</p>
-<h2>FreeTokenはロード中</h2>
-<p>GGUFの読み込み自体は成功した（qwen4_exp + MoE experts: gguf via ggml + PLE disk backend）。ただしWSLのpinned RAM上限15.7GiBに対し、expert banksが18.1GiB必要で停止。<code>--moe-cpu-layers auto</code>で再試行中。速度はまだ未検証。</p>
-<p>CUDA_HOME不在でJITが止まったので、CUDA 13.1 toolkitをインストール中（Debian 13のNVIDIAリポジトリ）。</p>
 <h2>KaiにQwen4対応を入れる意味はない</h2>
 <p>Kaiフォークの実態をupstreamとの差分で見た。Kaiは12/04時点のスナップショット。</p>
 <table>
@@ -109,10 +106,68 @@ KV streaming: 99.61% of 283530 block reads hit VRAM
 <p>Kaiに無いのは<code>qwen4_exp/gguf.py</code>と<code>qwen4_exp/mtp.py</code>。Qwen4のGGUF読み込みとMTPが未実装。upstreamには上記2つ + spec/（投機デコード基盤）15ファイルがある。</p>
 <p>つまり「KaiにQwen4対応を入れる」= upstreamの<code>qwen4_exp/gguf.py</code> + <code>mtp.py</code> + <code>models/register.py</code>の登録を移植する作業。ただしupstream 0.2.4は既にQwen4 GGUFを読めた（MoE experts: gguf via ggml / PLE disk backendまで到達）。なので移植する意味がない。</p>
 <p>ネイティブWindows移植もやる価値なし。PyPIのwheelはmanylinux_2_27_x86_64のみで、Windows wheelは存在しない。依存にtriton（platform_system==&quot;Linux&quot;）とtorch 2.14があり、TritonはWindows非対応（triton-windowsはflashlib 0.4.0の検証外）。さらにtvm_ffiのJITがninja + nvccで.cuをビルドする前提なので、Windows移植は「Tritonの代替 + ビルド系の再実装 + デーモンのfork/signal周り」で数日規模。WSL2で動く以上、やる価値はない。</p>
+<h2>追記：Speedyも測った（12/06）</h2>
+<p>結論から：<strong>この8GB環境では、どのforkも本家Strataを超えなかった</strong>。Speedyの正体も判明した。</p>
+<p>Speedyのセットアップはdry-runで、既存のUD-Q4_K_XLをそのまま使い（サイズ一致を確認済み、ハードリンクで再利用）、追加DLはMTPサイドカー2.0GBとllama.cppのgguf-pyのみ。8GB 1枚向けに128Kコンテキスト・MTPオンの設定が生成される。シャード1（24.7GB）のSHA-256検証→pack変換（iq_pack）→expert profile→MTP drafter変換→設定書き出し、の順で進んだ。</p>
+<table>
+<thead>
+<tr>
+<th>エンジン</th>
+<th>decode</th>
+<th>prefill 1.3K</th>
+<th>VRAM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>llama.cpp b13023 +draft-mtp</td>
+<td>24.6</td>
+<td>276</td>
+<td>7799</td>
+</tr>
+<tr>
+<td><strong>本家 Strata 0.2.28（engine 0.1.75.1）</strong></td>
+<td><strong>55.2 / 56.1</strong></td>
+<td><strong>798</strong></td>
+<td>6864</td>
+</tr>
+<tr>
+<td>Speedy 0.6.9（engine 0.1.53）自動8GB設定</td>
+<td>45.6–48.6</td>
+<td>150</td>
+<td>7397</td>
+</tr>
+<tr>
+<td>Speedy 0.6.9 + 本家同等フラグ</td>
+<td>55.6（継続64.7）</td>
+<td>493</td>
+<td>7600</td>
+</tr>
+</tbody></table>
+<p>サーバログの生値：</p>
+<pre><code>本家 : 400 generated in 7246 ms (55.2 tok/s), drafts accepted 217 of 278
+       prompt 1353 = 0 reused + 1353 read in 1696 ms (797.9 tok/s)
+Speedy: 200 generated in 3599 ms (55.6 tok/s) / 183 in 2827 ms (64.7 tok/s)
+       prompt 1353 = 0 reused + 1353 read in 2747 ms (492.6 tok/s)
+</code></pre>
+<p>分かったこと：</p>
+<ul>
+<li><strong>Speedyのエンジンは0.1.53</strong>。本家は<strong>0.1.75.1</strong>。つまりSpeedyは「新しい高性能fork」ではなく<strong>旧エンジン + 環境変数チューニング</strong>だった（<code>strata-qwen4.exe --version</code> → <code>strata 0.1.53</code>）。</li>
+<li>decodeは本家とほぼ同じ（55.2 vs 55.6）。わずかに速く見えたのは、Speedyのserve層がthinkingを200で切って2段生成し、2段目が会話キャッシュで温まって64 tok/s出るため。エンジン素の速度差ではない。</li>
+<li><strong>prefillは本家が1.6倍速い</strong>（798 vs 493）。本家0.1.75の融合プロンプトカーネル（<code>chunks of 6144+ run 40/40 layers on the fused kernels</code>）がSpeedy 0.1.53に無いため。docsの「173 tok/s」は20GBカード前提で、8GBのprefillには効かない。</li>
+<li>Speedyの自動8GB設定はVRAM残488MiBまで詰めており、エンジン自身が「decodeが数 tok/sに落ちる危険」と警告していた。</li>
+</ul>
+<p>本家Strata 0.2.28がこの構成の最速。forkに乗り換える価値はなし。再開コマンド：</p>
+<pre><code>strata launch --family qwen4-35b-a3b --model UD-Q4_K_XL --model-path &quot;D:\ai\Qwen4-35B-A3B-UD-Q4_K_XL\UD-Q4_K_XL&quot; --context 131072 --mtp on --vision off --tune quick --access local --port 8090 --no-tui --yes
+</code></pre>
+<p>残る速度レバーは<strong>量子化を落とす</strong>ことだけ。wiseaserのレシピ（本家0.1.74 + UD-IQ4_XSで3060 8GB約70 tok/s）は本家系のままなので、Q4_K_XL → IQ4_XSに替えれば<del>70が狙えるが、これはforkではなく<strong>モデル（量子化）の変更</strong>で品質が下がる。やるなら</del>20GBの追加DLが要る。</p>
+<p>後片付け：エンジンは停止済み（VRAM 845MiB、8090/8091/8092すべてdown）。Speedy一式は<code>D:\ai\speedy</code>、<code>D:\ai\speedy-src</code>、<code>D:\ai\Qwen4-35B-A3B-UD-Q4_K_XL\qwen4-35b-a3b</code>（約3GB、本家GGUFへのハードリンク）に残してある。不要なら削除可。</p>
+<h2>FreeTokenはやめた</h2>
+<p>FreeTokenはやめた。使うべきではない。</p>
 <h2>未検証</h2>
 <ul>
-<li>FreeTokenの実速度（CUDA導入後に測定）</li>
 <li>Strataの128K実埋め時の挙動</li>
+<li>Hakua/Sisyphbaousの実機測定（SASSがsm_86/sm_120向けで4060のsm_89対象外、IQ2系で品質低下のため優先度低）</li>
+<li>IQ4_XSの実速度</li>
 </ul>
 <h2>注意</h2>
 <p>数字は全部自分の環境での実測で、きれいなベンチマークじゃない。測り方も条件も一回きり。</p>

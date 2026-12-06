@@ -44,11 +44,20 @@ def date_label(s):
     return m.group(1) if m else "固定"
 
 # 一覧のリンクは静的記事ページ（/<slug>/）へ。#slug だと Google は1ページ扱いになる。
+# 低速回線（29kb/s級）対策: 初期表示は固定1件 + 新しい20件だけにする。
+# 残りは HTML に含めず、「もっと見る」を押したときに app.js が posts.json から足す。
+# こうするとトップの HTML が 37件分→21件分になり、初回転送が 2KB 強減る。
+PAGE_SIZE = 20
+shown = ordered[: PAGE_SIZE + 1]
+remaining = len(ordered) - len(shown)
 entries = []
-for it in ordered:
+for it in shown:
     s = slug_of(it)
     entries.append(f'<li style="--i:{len(entries)}"><span class="date">{date_label(s)}</span><a href="/{esc(s)}/">{esc(it["title"])}</a></li>')
 list_html = '<ul class="entries">' + "".join(entries) + "</ul>"
+if remaining > 0:
+    list_html += (f'<p class="more"><button id="more-posts" type="button">'
+                  f'もっと見る（残り{remaining}件）</button></p>')
 
 counts = Counter()
 for it in items:

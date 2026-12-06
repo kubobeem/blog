@@ -196,6 +196,22 @@ main {
   color: var(--date);
 }
 
+/* 一覧の「もっと見る」: リンクに見えるボタン。初回は21件だけ、残りは押したときだけ */
+.more { margin-top: 12px; }
+.more button {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.more button:hover {
+  color: var(--hover);
+  background: var(--hover-bg);
+}
+
 /* 記事 */
 article {
   padding-bottom: 18px;
@@ -383,6 +399,7 @@ footer {
   /* テーマ切替と戻るリンクは指で押せる高さにする */
   .theme-toggle { display: inline-block; min-height: 44px; padding: 10px 4px; }
   .back a { display: inline-block; padding: 10px 0; }
+  .more button { display: inline-block; min-height: 44px; padding: 10px 4px; }
   .side a { display: inline-block; padding: 3px 0; }
   .tags a, .related a { display: inline-block; padding: 4px 2px; }
 }
