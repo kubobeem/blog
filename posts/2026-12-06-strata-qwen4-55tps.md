@@ -99,7 +99,10 @@ strata launch --family qwen4-35b-a3b --model UD-Q4_K_XL --model-path "D:\ai\Qwen
 
 ## Qwen4が作った例
 
-[works — 一枚刷り](https://works.kuboes.workers.dev/)。HTML一枚にCSSもJSも詰めた、墨と朱と生成りの三色のページ。これをQwen4が作った。
+- [works — 一枚刷り](https://works.kuboes.workers.dev/)。HTML一枚にCSSもJSも詰めた、墨と朱と生成りの三色のページ。
+- [音を、つくる。｜MUSIC COMPOSER](https://music-site.kuboes.workers.dev/)。作曲家のポートフォリオサイト。作・編曲、作品一覧、ディスコグラフィ。
+
+どっちもQwen4が作った。
 
 ## FreeTokenはやめた
 
