@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://kubobeem.tech/</loc></url>
   <url><loc>https://kubobeem.tech/pin-about/</loc></url>
+  <url><loc>https://kubobeem.tech/2026-12-06-strata-qwen4-55tps/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://kubobeem.tech/2026-11-15-ornith-fedora-40tps/</loc><lastmod>2026-11-15</lastmod></url>
   <url><loc>https://kubobeem.tech/2026-11-08-ornith-wsl-fedora/</loc><lastmod>2026-11-08</lastmod></url>
   <url><loc>https://kubobeem.tech/2026-11-06-google-ai-pro/</loc><lastmod>2026-11-06</lastmod></url>
@@ -41,13 +42,13 @@
   <url><loc>https://kubobeem.tech/tag/%E9%9B%BB%E5%AD%90%E5%B7%A5%E4%BD%9C/</loc></url>
   <url><loc>https://kubobeem.tech/tag/Web/</loc></url>
   <url><loc>https://kubobeem.tech/tag/ESP32/</loc></url>
+  <url><loc>https://kubobeem.tech/tag/GPU/</loc></url>
   <url><loc>https://kubobeem.tech/tag/MIDI/</loc></url>
   <url><loc>https://kubobeem.tech/tag/opencode/</loc></url>
   <url><loc>https://kubobeem.tech/tag/%E3%81%93%E3%81%AE%E3%83%96%E3%83%AD%E3%82%B0/</loc></url>
   <url><loc>https://kubobeem.tech/tag/Android/</loc></url>
   <url><loc>https://kubobeem.tech/tag/Cloudflare/</loc></url>
   <url><loc>https://kubobeem.tech/tag/FreeToken/</loc></url>
-  <url><loc>https://kubobeem.tech/tag/GPU/</loc></url>
   <url><loc>https://kubobeem.tech/tag/Linux/</loc></url>
   <url><loc>https://kubobeem.tech/tag/X/</loc></url>
   <url><loc>https://kubobeem.tech/tag/%E3%82%B0%E3%83%A9%E3%83%95%E3%82%A3%E3%83%83%E3%82%AF%E3%82%B9/</loc></url>
@@ -56,6 +57,7 @@
   <url><loc>https://kubobeem.tech/tag/%E8%87%AA%E5%8B%95%E5%8C%96/</loc></url>
   <url><loc>https://kubobeem.tech/tag/Google/</loc></url>
   <url><loc>https://kubobeem.tech/tag/PC/</loc></url>
+  <url><loc>https://kubobeem.tech/tag/Strata/</loc></url>
   <url><loc>https://kubobeem.tech/tag/%E3%82%B2%E3%83%BC%E3%83%A0/</loc></url>
   <url><loc>https://kubobeem.tech/tag/%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB/</loc></url>
   <url><loc>https://kubobeem.tech/tag/%E3%83%87%E3%82%B9%E3%82%AF%E3%83%88%E3%83%83%E3%83%97%E3%82%A2%E3%83%97%E3%83%AA/</loc></url>

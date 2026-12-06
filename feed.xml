@@ -5,13 +5,26 @@
   <link>https://kubobeem.tech/</link>
   <description>思ったことをだらだら書くだけのブログ。電子工作とプログラムと音楽。</description>
   <language>ja</language>
-  <lastBuildDate>Tue, 01 Dec 2026 17:16:20 +0900</lastBuildDate>
+  <lastBuildDate>Sun, 06 Dec 2026 13:38:46 +0900</lastBuildDate>
   <atom:link href="https://kubobeem.tech/feed.xml" rel="self" type="application/rss+xml" />
   <image>
     <url>https://kubobeem.tech/images/og.png</url>
     <title>日々のメモ</title>
     <link>https://kubobeem.tech/</link>
   </image>
+  <item>
+    <title>Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍</title>
+    <link>https://kubobeem.tech/2026-12-06-strata-qwen4-55tps/</link>
+    <guid isPermaLink="false">https://kubobeem.tech/2026-12-06-strata-qwen4-55tps/</guid>
+    <pubDate>Sun, 06 Dec 2026 00:00:00 +0900</pubDate>
+    <category>LLM</category>
+    <category>GPU</category>
+    <category>Strata</category>
+    <description>同じ重み、同じ128Kコンテキスト、同じRTX 4060 8GBで比べた。Qwen4-35B-A3B（UD-Q4_K_XL）で、Strata 0.2.28が55.2 tok/s出た。llama.cppの2.3倍。</description>
+    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>同じ重み、同じ128Kコンテキスト、同じRTX 4060 8GBで比べた。Qwen4-35B-A3B（UD-Q4_K_XL）で、Strata 0.2.28が55.2 tok/s出た。llama.cppの2.3倍。</p>]]></content:encoded>
+    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
+    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
+  </item>
   <item>
     <title>Fedoraで40 tok/s、69kで30 tok/s：Ornith 35Bを128kで回す話</title>
     <link>https://kubobeem.tech/2026-11-15-ornith-fedora-40tps/</link>

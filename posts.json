@@ -7,6 +7,15 @@
   ]
  },
  {
+  "file": "posts/2026-12-06-strata-qwen4-55tps.md",
+  "title": "Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍",
+  "tags": [
+   "LLM",
+   "GPU",
+   "Strata"
+  ]
+ },
+ {
   "file": "posts/2026-11-15-ornith-fedora-40tps.md",
   "title": "Fedoraで40 tok/s、69kで30 tok/s：Ornith 35Bを128kで回す話",
   "tags": [
