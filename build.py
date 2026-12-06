@@ -67,8 +67,8 @@ def tag_href(t):
     return urlquote(t, safe="-_.!~*'()")
 
 tag_html = "".join(
-    f'<li style="--i:{i}"><a href="/tag/{tag_href(t)}/">{esc(t)}</a> ({n})</li>'
-    for i, (t, n) in enumerate(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
+    f'<li><a href="/tag/{tag_href(t)}/">{esc(t)}</a> ({n})</li>'
+    for t, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
 )
 
 page = open(INDEX, encoding="utf-8").read()
@@ -209,8 +209,9 @@ index_src = open(INDEX, encoding="utf-8").read()
 header_html = index_src[index_src.index("<header>"):index_src.index("</header>") + len("</header>")]
 sidebar_html = index_src[index_src.index('<aside class="side">'):index_src.index("</aside>") + len("</aside>")]
 footer_html = index_src[index_src.index("<footer>"):index_src.index("</footer>") + len("</footer>")]
-# 静的ページではカウンタ画像も即読み込み（app.js の遅延読み込みは使わない）
-sidebar_html = sidebar_html.replace('data-src="', 'src="')
+# カウンタは全ページで 10 秒遅れにする。静的ページは app.js を読まないので、
+# data-src のままにしておいて、下の COUNTER_SCRIPT で 10 秒後に src を入れる。
+# （以前はここで data-src を src に変えて即読み込みにしていた）
 
 THEME_SCRIPT = """<script>
 (function(){var r=document.documentElement,b=document.getElementById('theme-toggle');
@@ -220,6 +221,14 @@ if(localStorage.getItem('theme'))r.dataset.theme=localStorage.getItem('theme');
 b.addEventListener('click',function(){r.dataset.theme=isDark()?'light':'dark';localStorage.setItem('theme',r.dataset.theme);label();});
 label();})();
 </script>"""
+
+# カウンタは 10 秒遅れで読む（全ページ共通）。app.js のトップページと同じ挙動。
+COUNTER_SCRIPT = """<script>
+setTimeout(function(){document.querySelectorAll(".counter img[data-src]").forEach(function(img){img.src=img.dataset.src;img.removeAttribute("data-src");});},10000);
+</script>"""
+
+# OS のダーク設定を <head> で先に反映する。CSS の @media dark 重複を消した分。
+HEAD_THEME_SCRIPT = """<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>"""
 
 def page_html(*, title, desc, canonical, og_type, og_image, og_dims, json_ld, main_html):
     dims = ""
@@ -231,6 +240,7 @@ def page_html(*, title, desc, canonical, og_type, og_image, og_dims, json_ld, ma
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{HEAD_THEME_SCRIPT}
 <title>{esc(title)} - 日々のメモ</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{canonical}">
@@ -260,6 +270,7 @@ def page_html(*, title, desc, canonical, og_type, og_image, og_dims, json_ld, ma
 {footer_html}
 </div>
 {THEME_SCRIPT}
+{COUNTER_SCRIPT}
 </body>
 </html>
 """
