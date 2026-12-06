@@ -162,6 +162,12 @@ Speedy: 200 generated in 3599 ms (55.6 tok/s) / 183 in 2827 ms (64.7 tok/s)
 </code></pre>
 <p>残る速度レバーは<strong>量子化を落とす</strong>ことだけ。wiseaserのレシピ（本家0.1.74 + UD-IQ4_XSで3060 8GB約70 tok/s）は本家系のままなので、Q4_K_XL → IQ4_XSに替えれば<del>70が狙えるが、これはforkではなく<strong>モデル（量子化）の変更</strong>で品質が下がる。やるなら</del>20GBの追加DLが要る。</p>
 <p>後片付け：エンジンは停止済み（VRAM 845MiB、8090/8091/8092すべてdown）。Speedy一式は<code>D:\ai\speedy</code>、<code>D:\ai\speedy-src</code>、<code>D:\ai\Qwen4-35B-A3B-UD-Q4_K_XL\qwen4-35b-a3b</code>（約3GB、本家GGUFへのハードリンク）に残してある。不要なら削除可。</p>
+<h2>追記：実運用の定常値は 50 tok/s 前後（12/06）</h2>
+<p>ベンチの 55〜56 tok/s は短い条件での数字。実際に使い続けた定常値は 50 tok/s 前後。</p>
+<p>新規 3 リクエスト（400 トークン生成、短文脈）: decode 51.8 / 49.4 / 50.9 tok/s、prefill 39〜61 tok/s（4〜44 tok）、MTP 採用率 74〜78%。</p>
+<p>ログ集計 128 リクエスト: decode 平均 50.1 tok/s（最小 36.4 / 最大 70.6）。長文脈（2 万トークン超、87 件）でも平均 50.4 tok/s で、文脈が伸びても落ちない。prefill は文脈の再利用次第で幅が大きい（新規読み込み 798 tok/s 〜 ほぼ全再利用時 42 tok/s）。</p>
+<p>実際の opencode セッション（28k〜31k トークン文脈）: decode 46.5〜65.5 tok/s、prefill 315〜459 tok/s、1 リクエスト 4〜17 秒。例: prompt 31008 tok（30993 再利用）→ 448 tok 生成を 8.8 秒。</p>
+<p>ベンチより若干低いのは --tune quick の設定と、会話キャッシュ・チェックポイントが効いて VRAM を 7298/8188 MiB まで使っているため。モデルや量子化を変えずに済む範囲では、この 50 tok/s 前後が現在の定常値。</p>
 <h2>Qwen4が作った例</h2>
 <ul>
 <li><a href="https://works.kuboes.workers.dev/">works — 一枚刷り</a>。HTML一枚にCSSもJSも詰めた、墨と朱と生成りの三色のページ。</li>
@@ -175,6 +181,7 @@ Speedy: 200 generated in 3599 ms (55.6 tok/s) / 183 in 2827 ms (64.7 tok/s)
 <li>Strataの128K実埋め時の挙動</li>
 <li>Hakua/Sisyphbaousの実機測定（SASSがsm_86/sm_120向けで4060のsm_89対象外、IQ2系で品質低下のため優先度低）</li>
 <li>IQ4_XSの実速度</li>
+<li>定常 50 tok/s への低下の原因切り分け（--tune quick の再調整と strata bench の 128K 再測定は未実施）</li>
 </ul>
 <h2>注意</h2>
 <p>数字は全部自分の環境での実測で、きれいなベンチマークじゃない。測り方も条件も一回きり。</p>

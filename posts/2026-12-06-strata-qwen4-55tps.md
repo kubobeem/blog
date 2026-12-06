@@ -97,6 +97,18 @@ strata launch --family qwen4-35b-a3b --model UD-Q4_K_XL --model-path "D:\ai\Qwen
 
 後片付け：エンジンは停止済み（VRAM 845MiB、8090/8091/8092すべてdown）。Speedy一式は`D:\ai\speedy`、`D:\ai\speedy-src`、`D:\ai\Qwen4-35B-A3B-UD-Q4_K_XL\qwen4-35b-a3b`（約3GB、本家GGUFへのハードリンク）に残してある。不要なら削除可。
 
+## 追記：実運用の定常値は 50 tok/s 前後（12/06）
+
+ベンチの 55〜56 tok/s は短い条件での数字。実際に使い続けた定常値は 50 tok/s 前後。
+
+新規 3 リクエスト（400 トークン生成、短文脈）: decode 51.8 / 49.4 / 50.9 tok/s、prefill 39〜61 tok/s（4〜44 tok）、MTP 採用率 74〜78%。
+
+ログ集計 128 リクエスト: decode 平均 50.1 tok/s（最小 36.4 / 最大 70.6）。長文脈（2 万トークン超、87 件）でも平均 50.4 tok/s で、文脈が伸びても落ちない。prefill は文脈の再利用次第で幅が大きい（新規読み込み 798 tok/s 〜 ほぼ全再利用時 42 tok/s）。
+
+実際の opencode セッション（28k〜31k トークン文脈）: decode 46.5〜65.5 tok/s、prefill 315〜459 tok/s、1 リクエスト 4〜17 秒。例: prompt 31008 tok（30993 再利用）→ 448 tok 生成を 8.8 秒。
+
+ベンチより若干低いのは --tune quick の設定と、会話キャッシュ・チェックポイントが効いて VRAM を 7298/8188 MiB まで使っているため。モデルや量子化を変えずに済む範囲では、この 50 tok/s 前後が現在の定常値。
+
 ## Qwen4が作った例
 
 - [works — 一枚刷り](https://works.kuboes.workers.dev/)。HTML一枚にCSSもJSも詰めた、墨と朱と生成りの三色のページ。
@@ -113,6 +125,7 @@ FreeTokenはやめた。使うべきではない。
 - Strataの128K実埋め時の挙動
 - Hakua/Sisyphbaousの実機測定（SASSがsm_86/sm_120向けで4060のsm_89対象外、IQ2系で品質低下のため優先度低）
 - IQ4_XSの実速度
+- 定常 50 tok/s への低下の原因切り分け（--tune quick の再調整と strata bench の 128K 再測定は未実施）
 
 ## 注意
 
