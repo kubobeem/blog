@@ -120,6 +120,8 @@ def excerpt_and_image(md_text):
             continue
         if TAG_RE.match(ln):
             continue
+        if re.match(r"^<!--\s*og:", ln):
+            continue
         body_lines.append(ln)
     body = "\n".join(body_lines).strip()
     img_src = None
@@ -328,6 +330,14 @@ for it in items:
     md_text = open(md_path, encoding="utf-8").read()
     desc_text, img_src = excerpt_and_image(md_text)
     img = abs_url(img_src) if img_src else OG_IMAGE
+    # 記事ごとの OGP 画像指定: <!-- og: images/xxx.png -->（本文には出さない）
+    og_m = re.search(r"^<!--\s*og:\s*(\S+)\s*-->", md_text, re.M)
+    og_dims = None
+    if og_m:
+        img = abs_url(og_m.group(1))
+        og_dims = (1200, 630)
+    elif img == OG_IMAGE:
+        og_dims = (1280, 720)
     desc = desc_text or it["title"]
     body = render_md(md_path)
     tags_html = ""
@@ -357,7 +367,7 @@ for it in items:
         ld_data["datePublished"] = f"{date_str}T00:00:00+09:00"
     write_page(s, page_html(title=it["title"], desc=desc, canonical=f"{SITE}/{s}/",
                             og_type="article", og_image=img,
-                            og_dims=(1280, 720) if img == OG_IMAGE else None,
+                            og_dims=og_dims,
                             json_ld=json_ld(ld_data), main_html=main_html))
     n_pages += 1
     sitemap_urls.append((f"{SITE}/{s}/", date_str or None))

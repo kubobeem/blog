@@ -1,6 +1,7 @@
 # Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍
 
 <!-- tags: LLM, GPU, Strata -->
+<!-- og: images/2026-12-06-strata-qwen4-55tps-og.png -->
 
 同じ重み、同じ128Kコンテキスト、同じRTX 4060 8GBで比べた。Qwen4-35B-A3B（UD-Q4_K_XL）で、Strata 0.2.28が55.2 tok/s出た。llama.cppの2.3倍。
 
