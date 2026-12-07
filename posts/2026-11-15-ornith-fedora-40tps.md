@@ -1,6 +1,7 @@
 # Fedoraで40 tok/s、69kで30 tok/s：Ornith 35Bを128kで回す話
 
 <!-- tags: LLM, GPU, Linux -->
+<!-- desc: FedoraでOrnith 35Bを128kコンテキストで回し40 tok/s、69kで30 tok/sを実測。WSLで30 tok/sとの比較つき。 -->
 
 WSLで30 tok/s、Fedoraで40 tok/s出た。69kコンテキストだと30 tok/sになる。128kも使える。
 

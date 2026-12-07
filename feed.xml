@@ -5,7 +5,7 @@
   <link>https://kubobeem.tech/</link>
   <description>思ったことをだらだら書くだけのブログ。電子工作とプログラムと音楽。</description>
   <language>ja</language>
-  <lastBuildDate>Mon, 07 Dec 2026 13:16:42 +0900</lastBuildDate>
+  <lastBuildDate>Mon, 07 Dec 2026 13:35:33 +0900</lastBuildDate>
   <atom:link href="https://kubobeem.tech/feed.xml" rel="self" type="application/rss+xml" />
   <image>
     <url>https://kubobeem.tech/images/og.png</url>
@@ -207,17 +207,6 @@
     <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
   </item>
   <item>
-    <title>Cドライブの掃除計画を立てた</title>
-    <link>https://kubobeem.tech/2026-10-25-pc-cleanup/</link>
-    <guid isPermaLink="false">https://kubobeem.tech/2026-10-25-pc-cleanup/</guid>
-    <pubDate>Sun, 25 Oct 2026 00:00:00 +0900</pubDate>
-    <category>PC</category>
-    <description>PC がなんとなく重いので、不要ファイルの洗い出しをした。まず現状把握から。</description>
-    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>PC がなんとなく重いので、不要ファイルの洗い出しをした。まず現状把握から。</p>]]></content:encoded>
-    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
-    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
-  </item>
-  <item>
     <title>ローカル LLM 環境を b11870 に総入れ替えして、速度の上限を測った</title>
     <link>https://kubobeem.tech/2026-10-25-llama-bench/</link>
     <guid isPermaLink="false">https://kubobeem.tech/2026-10-25-llama-bench/</guid>
@@ -264,17 +253,6 @@
     <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
   </item>
   <item>
-    <title>opencode のテーマを緑に作り直した</title>
-    <link>https://kubobeem.tech/2026-10-21-opencode-theme/</link>
-    <guid isPermaLink="false">https://kubobeem.tech/2026-10-21-opencode-theme/</guid>
-    <pubDate>Wed, 21 Oct 2026 00:00:00 +0900</pubDate>
-    <category>opencode</category>
-    <description>opencode の見た目が飽きてきたので、標準の claude-transparent をコピーして派生テーマを作った。名前は投げやりに claude-transparent-2。</description>
-    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>opencode の見た目が飽きてきたので、標準の claude-transparent をコピーして派生テーマを作った。名前は投げやりに claude-transparent-2。</p>]]></content:encoded>
-    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
-    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
-  </item>
-  <item>
     <title>日本語だけで学習した 49M のモデルを一晩で作った</title>
     <link>https://kubobeem.tech/2026-10-21-nanochat-ja/</link>
     <guid isPermaLink="false">https://kubobeem.tech/2026-10-21-nanochat-ja/</guid>
@@ -294,42 +272,6 @@
     <category>このブログ</category>
     <description>自分用のメモ。記事は posts/ に markdown ファイルを置いて、posts.json にファイル名を足すだけ。</description>
     <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>自分用のメモ。記事は posts/ に markdown ファイルを置いて、posts.json にファイル名を足すだけ。</p>]]></content:encoded>
-    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
-    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
-  </item>
-  <item>
-    <title>Android の YouTube Music クライアントを Windows の exe にした</title>
-    <link>https://kubobeem.tech/2026-10-18-unkotune-desktop/</link>
-    <guid isPermaLink="false">https://kubobeem.tech/2026-10-18-unkotune-desktop/</guid>
-    <pubDate>Sun, 18 Oct 2026 00:00:00 +0900</pubDate>
-    <category>デスクトップアプリ</category>
-    <category>音楽</category>
-    <description>ArchiveTune という Android 用の YouTube Music クライアントを fork して、エミュレータも VM も使わずに Windows の単体 exe で動かした。名前は途中で Unkotune に変えて、v0.1.0 として公開した。</description>
-    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>ArchiveTune という Android 用の YouTube Music クライアントを fork して、エミュレータも VM も使わずに Windows の単体 exe で動かした。名前は途中で Unkotune に変えて、v0.1.0 として公開した。</p>]]></content:encoded>
-    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
-    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
-  </item>
-  <item>
-    <title>YMM4 のプロジェクトを編集する単一 HTML のエディタを作った</title>
-    <link>https://kubobeem.tech/2026-10-17-ymm4-editor/</link>
-    <guid isPermaLink="false">https://kubobeem.tech/2026-10-17-ymm4-editor/</guid>
-    <pubDate>Sat, 17 Oct 2026 00:00:00 +0900</pubDate>
-    <category>リバースエンジニアリング</category>
-    <category>ツール</category>
-    <description>YukkuriMovieMaker4 のプロジェクトファイル（.ymmp）を、ブラウザで開いて編集できるツールを作った。index.html 1枚、依存ゼロ、ビルド不要。</description>
-    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>YukkuriMovieMaker4 のプロジェクトファイル（.ymmp）を、ブラウザで開いて編集できるツールを作った。index.html 1枚、依存ゼロ、ビルド不要。</p>]]></content:encoded>
-    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
-    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
-  </item>
-  <item>
-    <title>ファイル共有サービスを、公開できるところまで整えた</title>
-    <link>https://kubobeem.tech/2026-10-07-superfile/</link>
-    <guid isPermaLink="false">https://kubobeem.tech/2026-10-07-superfile/</guid>
-    <pubDate>Wed, 07 Oct 2026 00:00:00 +0900</pubDate>
-    <category>Web</category>
-    <category>Cloudflare</category>
-    <description>自分用に作っていたファイル共有サービス（Cloudflare Pages Functions + D1 + KV、ファイル実体は Telegram Bot）を、人に見せられる状態まで整備した。</description>
-    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>自分用に作っていたファイル共有サービス（Cloudflare Pages Functions + D1 + KV、ファイル実体は Telegram Bot）を、人に見せられる状態まで整備した。</p>]]></content:encoded>
     <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
     <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
   </item>
@@ -388,30 +330,6 @@
     <category>ターミナル</category>
     <description>ascii-video-player という、YouTube の動画を ASCII アートにしてターミナルで流すツールを fork して、トゥルーカラー対応を入れた。</description>
     <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>ascii-video-player という、YouTube の動画を ASCII アートにしてターミナルで流すツールを fork して、トゥルーカラー対応を入れた。</p>]]></content:encoded>
-    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
-    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
-  </item>
-  <item>
-    <title>Vib-Ribbon 風のゲームを Cloudflare Pages に置いた</title>
-    <link>https://kubobeem.tech/2026-08-31-vibribbon/</link>
-    <guid isPermaLink="false">https://kubobeem.tech/2026-08-31-vibribbon/</guid>
-    <pubDate>Mon, 31 Aug 2026 00:00:00 +0900</pubDate>
-    <category>Web</category>
-    <category>ゲーム</category>
-    <description>音源をドラッグ&amp;ドロップすると地形が生えて、それに合わせて走るゲームを作った。Vib-Ribbon のパクリ。素の HTML と JavaScript だけで、ビルドは無し。</description>
-    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>音源をドラッグ&amp;ドロップすると地形が生えて、それに合わせて走るゲームを作った。Vib-Ribbon のパクリ。素の HTML と JavaScript だけで、ビルドは無し。</p>]]></content:encoded>
-    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
-    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
-  </item>
-  <item>
-    <title>ファイル共有のアップロードが遅いので並列にした</title>
-    <link>https://kubobeem.tech/2026-08-31-superfile-speed/</link>
-    <guid isPermaLink="false">https://kubobeem.tech/2026-08-31-superfile-speed/</guid>
-    <pubDate>Mon, 31 Aug 2026 00:00:00 +0900</pubDate>
-    <category>Web</category>
-    <category>Cloudflare</category>
-    <description>自分のファイル共有（Cloudflare Worker から Telegram Bot API に流すやつ）が遅かったので、並列化とレート制御を入れた。</description>
-    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>自分のファイル共有（Cloudflare Worker から Telegram Bot API に流すやつ）が遅かったので、並列化とレート制御を入れた。</p>]]></content:encoded>
     <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
     <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
   </item>

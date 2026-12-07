@@ -137,13 +137,6 @@
   ]
  },
  {
-  "file": "posts/2026-10-25-pc-cleanup.md",
-  "title": "Cドライブの掃除計画を立てた",
-  "tags": [
-   "PC"
-  ]
- },
- {
   "file": "posts/2026-10-25-llama-bench.md",
   "title": "ローカル LLM 環境を b11870 に総入れ替えして、速度の上限を測った",
   "tags": [
@@ -174,13 +167,6 @@
   ]
  },
  {
-  "file": "posts/2026-10-21-opencode-theme.md",
-  "title": "opencode のテーマを緑に作り直した",
-  "tags": [
-   "opencode"
-  ]
- },
- {
   "file": "posts/2026-10-21-nanochat-ja.md",
   "title": "日本語だけで学習した 49M のモデルを一晩で作った",
   "tags": [
@@ -193,30 +179,6 @@
   "title": "記事の書き方メモ",
   "tags": [
    "このブログ"
-  ]
- },
- {
-  "file": "posts/2026-10-18-unkotune-desktop.md",
-  "title": "Android の YouTube Music クライアントを Windows の exe にした",
-  "tags": [
-   "デスクトップアプリ",
-   "音楽"
-  ]
- },
- {
-  "file": "posts/2026-10-17-ymm4-editor.md",
-  "title": "YMM4 のプロジェクトを編集する単一 HTML のエディタを作った",
-  "tags": [
-   "リバースエンジニアリング",
-   "ツール"
-  ]
- },
- {
-  "file": "posts/2026-10-07-superfile.md",
-  "title": "ファイル共有サービスを、公開できるところまで整えた",
-  "tags": [
-   "Web",
-   "Cloudflare"
   ]
  },
  {
@@ -255,22 +217,6 @@
   "tags": [
    "グラフィックス",
    "ターミナル"
-  ]
- },
- {
-  "file": "posts/2026-08-31-vibribbon.md",
-  "title": "Vib-Ribbon 風のゲームを Cloudflare Pages に置いた",
-  "tags": [
-   "Web",
-   "ゲーム"
-  ]
- },
- {
-  "file": "posts/2026-08-31-superfile-speed.md",
-  "title": "ファイル共有のアップロードが遅いので並列にした",
-  "tags": [
-   "Web",
-   "Cloudflare"
   ]
  },
  {

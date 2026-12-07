@@ -79,13 +79,16 @@ header {
   padding-bottom: 8px;
   margin-bottom: 16px;
 }
-header h1 {
+header h1,
+header .site-title {
   font-size: 18px;
   margin: 0;
   font-weight: bold;
 }
 header h1 a,
-header h1 a:visited {
+header h1 a:visited,
+header .site-title a,
+header .site-title a:visited {
   color: var(--fg);
   text-decoration: none;
 }
@@ -182,7 +185,7 @@ article {
   padding-bottom: 18px;
   border-bottom: 1px dashed var(--line);
 }
-article h2 {
+article h1 {
   margin: 0 0 2px;
   padding-bottom: 2px;
   font-size: 15px;
@@ -211,6 +214,13 @@ article h3 {
   font-size: 12px;
 }
 .tags, .related {
+  margin: 14px 0 0;
+  padding-top: 6px;
+  border-top: 1px dotted var(--line);
+  font-size: 11px;
+  color: var(--muted);
+}
+.prevnext {
   margin: 14px 0 0;
   padding-top: 6px;
   border-top: 1px dotted var(--line);
@@ -331,8 +341,8 @@ footer {
   .wrap { border: 0; padding: 12px 14px 16px; }
   .layout { display: block; }
   .side { width: auto; margin-top: 20px; }
-  header h1 { font-size: 20px; }
-  article h2 { font-size: 17px; }
+  header h1, header .site-title { font-size: 20px; }
+  article h1 { font-size: 17px; }
 
   .entries li { padding: 8px 0; }
   .entries .date { display: block; width: auto; margin: 0 0 2px; font-size: 11px; }
@@ -347,7 +357,7 @@ footer {
   .side { font-size: 13px; }
   .side h3 { font-size: 13px; }
   .date { font-size: 12px; }
-  .tags, .related { font-size: 12px; }
+  .tags, .related, .prevnext { font-size: 12px; }
   pre, code { font-size: 13px; }
   footer { font-size: 12px; }
 

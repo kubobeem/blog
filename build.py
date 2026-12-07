@@ -62,20 +62,14 @@ def date_label(s):
     return m.group(1) if m else "固定"
 
 # 一覧のリンクは静的記事ページ（/<slug>/）へ。#slug だと Google は1ページ扱いになる。
-# 低速回線（29kb/s級）対策: 初期表示は固定1件 + 新しい20件だけにする。
-# 残りは HTML に含めず、「もっと見る」を押したときに app.js が posts.json から足す。
-# こうするとトップの HTML が 37件分→21件分になり、初回転送が 2KB 強減る。
-PAGE_SIZE = 20
-shown = ordered[: PAGE_SIZE + 1]
-remaining = len(ordered) - len(shown)
+# 全部出す。記事は30本ほどで増分は約2KBだけ。古い記事への内部リンクが
+# トップから直接届く方が SEO には効く。「もっと見る」は廃止。
+shown = ordered
 entries = []
 for it in shown:
     s = slug_of(it)
     entries.append(f'<li style="--i:{len(entries)}"><span class="date">{date_label(s)}</span><a href="/{esc(s)}/">{esc(it["title"])}</a></li>')
 list_html = '<ul class="entries">' + "".join(entries) + "</ul>"
-if remaining > 0:
-    list_html += (f'<p class="more"><button id="more-posts" type="button">'
-                  f'もっと見る（残り{remaining}件）</button></p>')
 
 counts = Counter()
 for it in items:
@@ -122,6 +116,8 @@ def excerpt_and_image(md_text):
             continue
         if re.match(r"^<!--\s*og:", ln):
             continue
+        if re.match(r"^<!--\s*desc:", ln):
+            continue
         body_lines.append(ln)
     body = "\n".join(body_lines).strip()
     img_src = None
@@ -144,6 +140,13 @@ def excerpt_and_image(md_text):
     if len(text) > 200:
         text = text[:200] + "…"
     return text, img_src
+
+# 手書き description: <!-- desc: ... --> があればそれを優先する。
+# なければ従来の冒頭抜粋。description は検索結果に出るので、キーワード＋数字入りで書く。
+DESC_RE = re.compile(r"^<!--\s*desc:\s*(.+?)\s*-->", re.M)
+def desc_of(md_text, fallback):
+    m = DESC_RE.search(md_text)
+    return m.group(1).strip() if m else fallback
 
 def abs_url(src):
     if src.startswith("http"):
@@ -232,6 +235,9 @@ def render_md(path):
 
 index_src = open(INDEX, encoding="utf-8").read()
 header_html = index_src[index_src.index("<header>"):index_src.index("</header>") + len("</header>")]
+# 記事・タグページではサイト名を h1 にしない（記事タイトルが h1 になるため）。
+# トップの h1 はそのまま残す。
+header_html_article = header_html.replace("<h1>", '<div class="site-title">').replace("</h1>", "</div>")
 sidebar_html = index_src[index_src.index('<aside class="side">'):index_src.index("</aside>") + len("</aside>")]
 footer_html = index_src[index_src.index("<footer>"):index_src.index("</footer>") + len("</footer>")]
 # カウンタは全ページで 10 秒遅れにする。静的ページは app.js を読まないので、
@@ -285,7 +291,7 @@ def page_html(*, title, desc, canonical, og_type, og_image, og_dims, json_ld, ma
 </head>
 <body>
 <div class="wrap">
-{header_html}
+{header_html_article}
 <div class="layout">
 <main id="posts">
 {main_html}
@@ -319,10 +325,11 @@ def related_for(it):
         if n > 0:
             scored.append((n, slug_of(other), other))
     scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
-    return [x[2] for x in scored[:3]]
+    return [x[2] for x in scored[:5]]
 
 n_pages = 0
 sitemap_urls = [(f"{SITE}/", None)]
+# items は slug 降順（pin- が先頭）。前後記事はこの並びで取る。
 for it in items:
     s = slug_of(it)
     date_str = date_label(s) if DATE_RE.match(s) else ""
@@ -338,7 +345,7 @@ for it in items:
         og_dims = (1200, 630)
     elif img == OG_IMAGE:
         og_dims = (1280, 720)
-    desc = desc_text or it["title"]
+    desc = desc_of(md_text, desc_text or it["title"])
     body = render_md(md_path)
     tags_html = ""
     if it["tags"]:
@@ -349,19 +356,38 @@ for it in items:
     if rel:
         rel_html = '<p class="related">関連: ' + " / ".join(
             f'<a href="/{esc(slug_of(x))}/">{esc(x["title"])}</a>' for x in rel) + "</p>"
+    # 前後記事（新しい記事 ←→ 古い記事）。pin- は対象外。
+    prevnext_html = ""
+    if date_str:
+        dated = [x for x in items if DATE_RE.match(slug_of(x))]
+        i = dated.index(it)
+        newer = dated[i - 1] if i > 0 else None
+        older = dated[i + 1] if i + 1 < len(dated) else None
+        links = []
+        if newer:
+            links.append(f'&laquo; 新しい記事: <a href="/{esc(slug_of(newer))}/">{esc(newer["title"])}</a>')
+        if older:
+            links.append(f'古い記事: <a href="/{esc(slug_of(older))}/">{esc(older["title"])}</a> &raquo;')
+        if links:
+            prevnext_html = '<p class="prevnext">' + " / ".join(links) + "</p>"
     main_html = f"""<article>
-  <h2>{esc(it['title'])}</h2>
+  <h1>{esc(it['title'])}</h1>
   <p class="date">{esc(date_str or '固定投稿')}</p>
   {body}
   {tags_html}
   {rel_html}
+  {prevnext_html}
 </article>
 <p class="back"><a href="/">&laquo; 記事一覧へ戻る</a></p>"""
     ld_data = {"@context": "https://schema.org",
                "@type": "BlogPosting" if date_str else "WebPage",
                "headline": it["title"], "description": desc, "image": img,
-               "author": {"@type": "Person", "name": "kubobeem"},
+               "author": {"@type": "Person", "name": "kubobeem",
+                          "sameAs": ["https://github.com/kubobeem", "https://x.com/qa_a_aa"]},
                "mainEntityOfPage": {"@type": "WebPage", "@id": f"{SITE}/{s}/"},
+               "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
+                   {"@type": "ListItem", "position": 1, "name": "日々のメモ", "item": f"{SITE}/"},
+                   {"@type": "ListItem", "position": 2, "name": it["title"], "item": f"{SITE}/{s}/"}]},
                "inLanguage": "ja"}
     if date_str:
         ld_data["datePublished"] = f"{date_str}T00:00:00+09:00"
@@ -378,7 +404,7 @@ for t, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
     entries_t = "".join(
         f'<li style="--i:{i}"><span class="date">{date_label(slug_of(x))}</span><a href="/{esc(slug_of(x))}/">{esc(x["title"])}</a></li>'
         for i, x in enumerate(hits))
-    main_html = (f"<h2>タグ: {esc(t)}</h2>\n<ul class=\"entries\">{entries_t}</ul>\n"
+    main_html = (f"<h1>タグ: {esc(t)}</h1>\n<ul class=\"entries\">{entries_t}</ul>\n"
                  f"<p class=\"back\"><a href=\"/\">&laquo; 記事一覧へ戻る</a></p>")
     ld_data = {"@context": "https://schema.org", "@type": "CollectionPage",
                "name": f"タグ: {t}", "description": f"「{t}」の記事一覧（{n}件）",

@@ -105,15 +105,9 @@ function currentSlug() {
 const tagLink = (t) => `<a href="/tag/${encodeURIComponent(t)}/">${esc(t)}</a>`;
 const entry = (p, i) => `<li style="--i:${i}"><span class="date">${esc(p.date || "固定")}</span><a href="/${esc(p.slug)}/">${esc(p.title)}</a></li>`;
 const list = (posts) => `<ul class="entries">${posts.map(entry).join("")}</ul>`;
-// 一覧の初期表示は固定1件 + 新しい20件。残りは「もっと見る」で足す。
-// posts.json はボタンを押したときだけ取るので、低速回線でも初回は軽いまま。
-const PAGE_SIZE = 20;
+// 一覧は全部出す（build.py と同じ）。記事は30本ほどで増分は約2KBだけ。
 function listPage(posts) {
-  const shown = posts.slice(0, PAGE_SIZE + 1);
-  const remaining = posts.length - shown.length;
-  let html = `<ul class="entries">${shown.map(entry).join("")}</ul>`;
-  if (remaining > 0) html += `<p class="more"><button id="more-posts" type="button">もっと見る（残り${remaining}件）</button></p>`;
-  return html;
+  return `<ul class="entries">${posts.map(entry).join("")}</ul>`;
 }
 function wireMoreButton(posts) {
   const btn = document.getElementById("more-posts");
@@ -135,18 +129,18 @@ async function view(posts) {
   if (slug.startsWith("tag/")) {
     const name = slug.slice(4);
     const hits = sorted.filter((p) => p.tags.includes(name));
-    const html = `<h2>タグ: ${esc(name)}</h2>
+    const html = `<h1>タグ: ${esc(name)}</h1>
 ${hits.length ? list(hits) : `<p>このタグの記事はありません。</p>`}
 ${back}`;
     if (main.innerHTML !== html) main.innerHTML = html;
     document.title = `${name} - 日々のメモ`;
   } else if (post) {
-    // 共通タグの多い順に最大3件
+    // 共通タグの多い順に最大5件
     const related = sorted
       .map((p) => ({ p, n: p.tags.filter((t) => post.tags.includes(t)).length }))
       .filter((x) => x.n > 0 && x.p.slug !== post.slug)
       .sort((a, b) => b.n - a.n || b.p.slug.localeCompare(a.p.slug))
-      .slice(0, 3);
+      .slice(0, 5);
     document.title = `${post.title} - 日々のメモ`;
     if (!bodyCache.has(post.slug)) main.innerHTML = `<p class="loading">読み込み中…</p>`;
     const body = await getBody(post);
@@ -159,7 +153,7 @@ ${back}`;
       parsed = `<p>${esc(body)}</p>`; // marked が読めないときは素のテキストで出す
     }
     main.innerHTML = `<article>
-  <h2>${esc(post.title)}</h2>
+  <h1>${esc(post.title)}</h1>
   <p class="date">${esc(post.date || "固定投稿")}</p>
   ${parsed}
   ${post.tags.length ? `<p class="tags">タグ: ${post.tags.map(tagLink).join(" ")}</p>` : ""}
@@ -180,7 +174,7 @@ ${back}`;
     if (main.innerHTML !== html) main.innerHTML = html;
     document.title = "404 - 日々のメモ";
   } else {
-    // 一覧は build.py が index.html に 21件だけ事前描画済み。同じ内容なら描き直さない（チラつき・ずれ防止）
+    // 一覧は build.py が index.html に全部事前描画済み。同じ内容なら描き直さない（チラつき・ずれ防止）
     const paged = listPage(sorted);
     const cur = main.querySelector("ul.entries");
     const newUl = paged.slice(0, paged.indexOf("</ul>") + 5);
@@ -227,7 +221,6 @@ async function onRoute() {
 (async () => {
   scheduleImageLoad(); // カウンタ等の画像は 3 秒後に読み込む
   // 一覧表示（slugなし）なら posts.json は取らない。HTML に一覧が入ってるから。
-  // 「もっと見る」だけ配線する。押したときだけ posts.json を取って残りを足す。
   if (!currentSlug()) {
     const btn = document.getElementById("more-posts");
     if (btn) btn.addEventListener("click", async () => {
