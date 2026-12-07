@@ -140,6 +140,26 @@ VRAM 必要量 14.1 GiB vs 26.9 GiB だから Compact が有利、という見�
 
 サーバーは停止、VRAM 1119 MiB。ディスクは Compact 一式で 47 GB 消費（空き 167.1 GB）。不要なら削除可。
 
+## 追記：strata bench の正式測定（12/07）
+
+`strata bench` を回した。3分51秒、21/21 リクエスト成功、失敗 0。128K 設定、中央値：
+
+| ケース | prefill | decode | TTFT | 合計 |
+| --- | --- | --- | --- | --- |
+| short（約80 tok） | — | 48.2（45.1–49.3） | 0.83s | 11.4s |
+| prompt 4K | 928 tok/s | 44.0（43.4–49.1） | 4.42s | 16.0s |
+| prompt 16K | 1000 tok/s | 45.7（42.5–47.1） | 16.42s | 27.5s |
+
+prefill の実力は約 1000 tok/s。前にログから拾った 300〜460 tok/s は会話キャッシュ再利用時の値だった。decode は文脈が伸びても 44〜48 tok/s でほぼ横ばい。専門家キャッシュが効いている。
+
+品質チェックは 10/12 合格。落ちたのは I2 と R4、「JSON を 1 個だけ返す」指示に沿わず前後に文章が付いた。ツール呼び出し 4/4、検索 3/4、指示 3/4 は合格。
+
+注意：ベンチは reasoning_effort xhigh・512 トークン上限で実行。性能リクエストは全部「上限到達（思考中に切れた）」なので、合計は回答完了までの時間ではなく上限までの時間。4K では最初の回答まで 14.7 秒かかっている（xhigh の思考が長い）。opencode で体感が重いなら reasoning_effort を medium/low に下げるのが効く。
+
+モデルファイルは SATA SSD（TOSHIBA THNSNJ512GCSU）上。専門家の読み出しが絡むので、NVMe に移すと底上げの余地あり。
+
+レポート：`D:\code\bench-results\2026-12-07-standard-rtx-4060-64c4e377\README.md`（詳細は outputs.jsonl）。ベンチ後サーバーは停止、VRAM 1015 MiB。
+
 ## Qwen4が作った例
 
 - [works — 一枚刷り](https://works.kuboes.workers.dev/)。HTML一枚にCSSもJSも詰めた、墨と朱と生成りの三色のページ。
@@ -156,8 +176,9 @@ FreeTokenはやめた。使うべきではない。
 - Strataの128K実埋め時の挙動
 - Hakua/Sisyphbaousの実機測定（SASSがsm_86/sm_120向けで4060のsm_89対象外、IQ2系で品質低下のため優先度低）
 - IQ4_XSの実速度
-- 定常 50 tok/s への低下の原因切り分け（--tune quick の再調整と strata bench の 128K 再測定は未実施）
+- 定常 50 tok/s への低下の原因切り分け（--tune quick の再調整は未実施。strata bench による 128K 再測定は実施済み）
 - Compact の strata tune による再チューニング（未実施。26.5% という VRAM 配分が根本なので 3 倍は詰まらないと判断）
+- reasoning_effort を下げた場合の速度・体感（--condition medium での再ベンチは未実施）
 
 ## 注意
 
