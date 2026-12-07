@@ -168,6 +168,41 @@ Speedy: 200 generated in 3599 ms (55.6 tok/s) / 183 in 2827 ms (64.7 tok/s)
 <p>ログ集計 128 リクエスト: decode 平均 50.1 tok/s（最小 36.4 / 最大 70.6）。長文脈（2 万トークン超、87 件）でも平均 50.4 tok/s で、文脈が伸びても落ちない。prefill は文脈の再利用次第で幅が大きい（新規読み込み 798 tok/s 〜 ほぼ全再利用時 42 tok/s）。</p>
 <p>実際の opencode セッション（28k〜31k トークン文脈）: decode 46.5〜65.5 tok/s、prefill 315〜459 tok/s、1 リクエスト 4〜17 秒。例: prompt 31008 tok（30993 再利用）→ 448 tok 生成を 8.8 秒。</p>
 <p>ベンチより若干低いのは --tune quick の設定と、会話キャッシュ・チェックポイントが効いて VRAM を 7298/8188 MiB まで使っているため。モデルや量子化を変えずに済む範囲では、この 50 tok/s 前後が現在の定常値。</p>
+<h2>追記：.strata Compact は 8GB では 3 倍遅い（12/07）</h2>
+<p>結論は逆だった。Compact はこの 8GB では約 3 倍遅い。</p>
+<p>同一 8080・同一 128K 設定・実測:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>decode</th>
+<th>prefill</th>
+<th>VRAM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UD-Q4_K_XL (GGUF、今まで)</td>
+<td>50 tok/s</td>
+<td>300〜460</td>
+<td>7159 MiB</td>
+</tr>
+<tr>
+<td>Compact (.strata)</td>
+<td>16.7 / 18.5 tok/s</td>
+<td>226〜265</td>
+<td>7765 MiB</td>
+</tr>
+</tbody></table>
+<p>5.7K トークンの文脈でも <code>predicted_per_second: 18.5</code>、<code>draft_n 161 → accepted 96</code>（MTP は効いている）。速度は文脈長にほぼ依存せず 18 tok/s 前後。</p>
+<p>理由（エンジンログ実測）:</p>
+<pre><code>q4lite tier: 2720 of 8189 MiB of experts on the card (26.5 % of the experts), the rest in pinned RAM
+experts: 2718 in VRAM (2.66 GiB), 7522 in pinned host memory (5.34 GiB), ranked by STRP profile
+PLE table: locked in RAM (20.3 GiB; RAM budget 45.9 GiB, experts pinned 6.5 GiB)
+</code></pre>
+<p>Compact は専門家 8 GiB のうち 26.5% しか VRAM に載らず、残りを毎トークン RAM から引く。GGUF 側は専門家キャッシュのヒット率が約 50% あったため、必要 VRAM は大きくても実際の転送量が少なく済んでいた。さらに PLE が Q8_0（20.3 GiB）で RAM 側も重い。</p>
+<p>VRAM 必要量 14.1 GiB vs 26.9 GiB だから Compact が有利、という見立ては外れ。8GB では GGUF のほうが速い。Balanced/Ultra はさらに VRAM を食うので論外。</p>
+<p>品質で区別する件: 品質優先 = 今の <code>qwen4-128k</code>（Q4_K_XL、50 tok/s）が速度も上なので、実質これ一択。<code>qwen4-compact</code> プリセットは保存済み（<code>strata runtime start --profile launch-qwen4-compact</code> で切替可）だが、8GB では使う理由がない。</p>
+<p>サーバーは停止、VRAM 1119 MiB。ディスクは Compact 一式で 47 GB 消費（空き 167.1 GB）。不要なら削除可。</p>
 <h2>Qwen4が作った例</h2>
 <ul>
 <li><a href="https://works.kuboes.workers.dev/">works — 一枚刷り</a>。HTML一枚にCSSもJSも詰めた、墨と朱と生成りの三色のページ。</li>
@@ -182,6 +217,7 @@ Speedy: 200 generated in 3599 ms (55.6 tok/s) / 183 in 2827 ms (64.7 tok/s)
 <li>Hakua/Sisyphbaousの実機測定（SASSがsm_86/sm_120向けで4060のsm_89対象外、IQ2系で品質低下のため優先度低）</li>
 <li>IQ4_XSの実速度</li>
 <li>定常 50 tok/s への低下の原因切り分け（--tune quick の再調整と strata bench の 128K 再測定は未実施）</li>
+<li>Compact の strata tune による再チューニング（未実施。26.5% という VRAM 配分が根本なので 3 倍は詰まらないと判断）</li>
 </ul>
 <h2>注意</h2>
 <p>数字は全部自分の環境での実測で、きれいなベンチマークじゃない。測り方も条件も一回きり。</p>

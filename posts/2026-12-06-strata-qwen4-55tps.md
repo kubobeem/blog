@@ -109,6 +109,35 @@ strata launch --family qwen4-35b-a3b --model UD-Q4_K_XL --model-path "D:\ai\Qwen
 
 ベンチより若干低いのは --tune quick の設定と、会話キャッシュ・チェックポイントが効いて VRAM を 7298/8188 MiB まで使っているため。モデルや量子化を変えずに済む範囲では、この 50 tok/s 前後が現在の定常値。
 
+## 追記：.strata Compact は 8GB では 3 倍遅い（12/07）
+
+結論は逆だった。Compact はこの 8GB では約 3 倍遅い。
+
+同一 8080・同一 128K 設定・実測:
+
+|  | decode | prefill | VRAM |
+| --- | --- | --- | --- |
+| UD-Q4_K_XL (GGUF、今まで) | 50 tok/s | 300〜460 | 7159 MiB |
+| Compact (.strata) | 16.7 / 18.5 tok/s | 226〜265 | 7765 MiB |
+
+5.7K トークンの文脈でも `predicted_per_second: 18.5`、`draft_n 161 → accepted 96`（MTP は効いている）。速度は文脈長にほぼ依存せず 18 tok/s 前後。
+
+理由（エンジンログ実測）:
+
+```
+q4lite tier: 2720 of 8189 MiB of experts on the card (26.5 % of the experts), the rest in pinned RAM
+experts: 2718 in VRAM (2.66 GiB), 7522 in pinned host memory (5.34 GiB), ranked by STRP profile
+PLE table: locked in RAM (20.3 GiB; RAM budget 45.9 GiB, experts pinned 6.5 GiB)
+```
+
+Compact は専門家 8 GiB のうち 26.5% しか VRAM に載らず、残りを毎トークン RAM から引く。GGUF 側は専門家キャッシュのヒット率が約 50% あったため、必要 VRAM は大きくても実際の転送量が少なく済んでいた。さらに PLE が Q8_0（20.3 GiB）で RAM 側も重い。
+
+VRAM 必要量 14.1 GiB vs 26.9 GiB だから Compact が有利、という見立ては外れ。8GB では GGUF のほうが速い。Balanced/Ultra はさらに VRAM を食うので論外。
+
+品質で区別する件: 品質優先 = 今の `qwen4-128k`（Q4_K_XL、50 tok/s）が速度も上なので、実質これ一択。`qwen4-compact` プリセットは保存済み（`strata runtime start --profile launch-qwen4-compact` で切替可）だが、8GB では使う理由がない。
+
+サーバーは停止、VRAM 1119 MiB。ディスクは Compact 一式で 47 GB 消費（空き 167.1 GB）。不要なら削除可。
+
 ## Qwen4が作った例
 
 - [works — 一枚刷り](https://works.kuboes.workers.dev/)。HTML一枚にCSSもJSも詰めた、墨と朱と生成りの三色のページ。
@@ -126,6 +155,7 @@ FreeTokenはやめた。使うべきではない。
 - Hakua/Sisyphbaousの実機測定（SASSがsm_86/sm_120向けで4060のsm_89対象外、IQ2系で品質低下のため優先度低）
 - IQ4_XSの実速度
 - 定常 50 tok/s への低下の原因切り分け（--tune quick の再調整と strata bench の 128K 再測定は未実施）
+- Compact の strata tune による再チューニング（未実施。26.5% という VRAM 配分が根本なので 3 倍は詰まらないと判断）
 
 ## 注意
 
