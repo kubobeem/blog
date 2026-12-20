@@ -166,21 +166,6 @@ main {
   color: var(--date);
 }
 
-.more { margin-top: 12px; }
-.more button {
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--link);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-.more button:hover {
-  color: var(--hover);
-  background: var(--hover-bg);
-}
-
 article {
   padding-bottom: 18px;
   border-bottom: 1px dashed var(--line);
@@ -297,22 +282,6 @@ th {
   font-weight: normal;
 }
 
-@keyframes rise {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  ul.entries li,
-  #taglist li {
-    animation: rise .45s both;
-    animation-delay: calc(min(var(--i, 0), 24) * 45ms);
-  }
-  article > * {
-    animation: rise .45s both;
-    animation-delay: calc(min(var(--i, 0), 20) * 60ms);
-  }
-}
-
 img {
   max-width: 100%;
   height: auto;
@@ -352,7 +321,6 @@ footer {
   .theme-toggle { padding: 8px 0; }
   .side a, .entries a { line-height: 1.7; }
 
-
   header .desc { font-size: 12px; }
   .side { font-size: 13px; }
   .side h3 { font-size: 13px; }
@@ -366,7 +334,7 @@ footer {
 
   .theme-toggle { display: inline-block; min-height: 44px; padding: 10px 4px; }
   .back a { display: inline-block; padding: 10px 0; }
-  .more button { display: inline-block; min-height: 44px; padding: 10px 4px; }
+  
   .side a { display: inline-block; padding: 3px 0; }
   .tags a, .related a { display: inline-block; padding: 4px 2px; }
 }
