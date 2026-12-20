@@ -255,7 +255,7 @@ label();})();
 
 # カウンタは 10 秒遅れで読む（全ページ共通）。app.js のトップページと同じ挙動。
 COUNTER_SCRIPT = """<script>
-setTimeout(function(){document.querySelectorAll(".counter img[data-src]").forEach(function(img){img.src=img.dataset.src;img.removeAttribute("data-src");});},10000);
+setTimeout(function(){document.querySelectorAll(".counter img[data-src]").forEach(function(img){img.src=img.dataset.src;img.removeAttribute("data-src");});},500);
 </script>"""
 
 # OS のダーク設定を <head> で先に反映する。CSS の @media dark 重複を消した分。

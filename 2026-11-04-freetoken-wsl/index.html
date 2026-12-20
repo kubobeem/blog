@@ -125,7 +125,7 @@ b.addEventListener('click',function(){r.dataset.theme=isDark()?'light':'dark';lo
 label();})();
 </script>
 <script>
-setTimeout(function(){document.querySelectorAll(".counter img[data-src]").forEach(function(img){img.src=img.dataset.src;img.removeAttribute("data-src");});},10000);
+setTimeout(function(){document.querySelectorAll(".counter img[data-src]").forEach(function(img){img.src=img.dataset.src;img.removeAttribute("data-src");});},500);
 </script>
 <script type="speculationrules">
 {"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}
