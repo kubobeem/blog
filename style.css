@@ -133,6 +133,7 @@ main {
 }
 .side .counter img {
   max-width: 100%;
+  min-height: 50px;
 }
 
 .theme-toggle {

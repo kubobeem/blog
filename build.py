@@ -54,6 +54,23 @@ build_app_js()
 INLINE_CSS = minify_css(open(os.path.join(BASE, "style.css"), encoding="utf-8").read())
 INLINE_STYLE = f"<style data-inline>{INLINE_CSS}</style>"
 
+# トップページ用CSS: 記事・コメント・404用セレクタを抜いた版をインライン化する。
+def prune_top_css(css: str) -> str:
+    unused = [r"article h1", r"article p", r"article a", r"article h3", r"article",
+              r"\.back", r"\.tags, \.related", r"\.prevnext", r"\.related a",
+              r"\.notfound h2", r"\.notfound p", r"pre", r":not\(pre\) > code",
+              r"code", r"blockquote strong", r"blockquote", r"table", r"th, td", r"th",
+              r"\.comments", r"\.comment-meta span", r"\.comment-meta", r"\.comment p",
+              r"\.comment-none", r"\.comment", r"#comment-form input, #comment-form textarea",
+              r"#comment-form button", r"header \.site-title a:visited",
+              r"header \.site-title a", r"header \.site-title"]
+    for u in unused:
+        css = re.sub(u + r"\s*\{[^}]*\}", "", css)
+    return css
+
+TOP_STYLE = f"<style data-inline>{minify_css(prune_top_css(open(os.path.join(BASE, 'style.css'), encoding='utf-8').read()))}</style>"
+
+
 # 記事遷移をプリレンダリングする。Chrome/Edge ではホバーで裏読み込みされ、
 # クリックと同時に開く。moderate なので表示だけでは走らない。
 SPECULATION_RULES = """<script type="speculationrules">
@@ -121,7 +138,7 @@ page = replace_between(page, "<!-- LIST:START -->", "<!-- LIST:END -->", "\n  " 
 page = replace_between(page, "<!-- TAGS:START -->", "<!-- TAGS:END -->", tag_html)
 # トップページも CSS インライン化 + Speculation Rules（何度走らせても同じ結果）。
 page = re.sub(r'<link rel="stylesheet" href="/style\.css">|<style data-inline>.*?</style>',
-              lambda _: INLINE_STYLE, page, count=1, flags=re.S)
+              lambda _: TOP_STYLE, page, count=1, flags=re.S)
 if "speculationrules" not in page:
     page = page.replace("</body>", SPECULATION_RULES + "\n</body>", 1)
 open(INDEX, "w", encoding="utf-8", newline="\n").write(minify_html(page))
