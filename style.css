@@ -370,3 +370,11 @@ footer {
   .side a { display: inline-block; padding: 3px 0; }
   .tags a, .related a { display: inline-block; padding: 4px 2px; }
 }
+.comments { margin-top: 2.5em; border-top: 1px solid #ccc; padding-top: 1em; }
+.comment { margin: 1em 0; }
+.comment-meta { font-weight: bold; margin: 0 0 .2em; }
+.comment-meta span { font-weight: normal; color: #888; font-size: .85em; }
+.comment p { margin: .2em 0; }
+.comment-none { color: #888; }
+#comment-form input, #comment-form textarea { display: block; width: 100%; box-sizing: border-box; margin: .4em 0; padding: .5em; font: inherit; }
+#comment-form button { padding: .5em 1.2em; font: inherit; cursor: pointer; }

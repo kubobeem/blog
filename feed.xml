@@ -5,13 +5,25 @@
   <link>https://kubobeem.tech/</link>
   <description>思ったことをだらだら書くだけのブログ。電子工作とプログラムと音楽。</description>
   <language>ja</language>
-  <lastBuildDate>Mon, 07 Dec 2026 14:10:22 +0900</lastBuildDate>
+  <lastBuildDate>Sun, 20 Dec 2026 19:27:29 +0900</lastBuildDate>
   <atom:link href="https://kubobeem.tech/feed.xml" rel="self" type="application/rss+xml" />
   <image>
     <url>https://kubobeem.tech/images/og.png</url>
     <title>日々のメモ</title>
     <link>https://kubobeem.tech/</link>
   </image>
+  <item>
+    <title>結局metrolistにした</title>
+    <link>https://kubobeem.tech/2026-12-20-metrolist/</link>
+    <guid isPermaLink="false">https://kubobeem.tech/2026-12-20-metrolist/</guid>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+    <category>音楽</category>
+    <category>Android</category>
+    <description>珍しく新記事</description>
+    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>珍しく新記事</p>]]></content:encoded>
+    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
+    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
+  </item>
   <item>
     <title>Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍</title>
     <link>https://kubobeem.tech/2026-12-06-strata-qwen4-55tps/</link>

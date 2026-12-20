@@ -378,6 +378,16 @@ for it in items:
   {rel_html}
   {prevnext_html}
 </article>
+<section class="comments" id="comments" data-slug="{esc(s)}">
+  <h2>コメント</h2>
+  <div id="comment-list"><p class="comment-none">読み込み中</p></div>
+  <form id="comment-form">
+    <input name="name" maxlength="30" placeholder="名前（省略可）">
+    <textarea name="body" maxlength="1000" rows="3" placeholder="コメント" required></textarea>
+    <button type="submit">書く</button>
+  </form>
+</section>
+<script src="/comments.js" defer></script>
 <p class="back"><a href="/">&laquo; 記事一覧へ戻る</a></p>"""
     ld_data = {"@context": "https://schema.org",
                "@type": "BlogPosting" if date_str else "WebPage",

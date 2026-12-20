@@ -7,6 +7,14 @@
   ]
  },
  {
+  "file": "posts/2026-12-20-metrolist.md",
+  "title": "結局metrolistにした",
+  "tags": [
+   "音楽",
+   "Android"
+  ]
+ },
+ {
   "file": "posts/2026-12-06-strata-qwen4-55tps.md",
   "title": "Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍",
   "tags": [
