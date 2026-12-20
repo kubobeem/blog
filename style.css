@@ -314,12 +314,10 @@ footer {
   header h1, header .site-title { font-size: 20px; }
   article h1 { font-size: 17px; }
 
-  .entries li { padding: 8px 0; }
   .entries .date { display: block; width: auto; margin: 0 0 2px; font-size: 11px; }
 
   table { display: block; max-width: 100%; overflow-x: auto; }
 
-  .theme-toggle { padding: 8px 0; }
   .side a, .entries a { line-height: 1.7; }
 
   header .desc { font-size: 12px; }

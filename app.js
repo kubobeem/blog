@@ -58,16 +58,10 @@ function scheduleImageLoad() {
   counterTimer = setTimeout(loadCounter, 500);
 }
 
-// 記事本文の画像も data-src 化する。寸法が分かっている画像は width/height を付けてずれ防止。
-// 新しい画像を posts/ に足したら、ここに「パス: [幅, 高さ]」を追加すること。
-const KNOWN_IMG_SIZE = {
-  "/images/2026-11-06-ai-pro-accounts.jpg": [956, 509],
-};
+// 記事本文の画像も data-src 化する。
 function deferArticleImages(html) {
   return html.replace(/<img\s+src="([^"]+)"([^>]*)>/g, (m, src, rest) => {
-    const size = KNOWN_IMG_SIZE[src];
-    const dims = size ? ` width="${size[0]}" height="${size[1]}"` : "";
-    return `<img data-src="${src}"${dims} loading="lazy" decoding="async"${rest}>`;
+    return `<img data-src="${src}" loading="lazy" decoding="async"${rest}>`;
   });
 }
 
@@ -103,7 +97,7 @@ function currentSlug() {
 }
 
 const tagLink = (t) => `<a href="/tag/${encodeURIComponent(t)}/">${esc(t)}</a>`;
-const entry = (p, i) => `<li style="--i:${i}"><span class="date">${esc(p.date || "固定")}</span><a href="/${esc(p.slug)}/">${esc(p.title)}</a></li>`;
+const entry = (p, i) => `<li><span class="date">${esc(p.date || "固定")}</span><a href="/${esc(p.slug)}/">${esc(p.title)}</a></li>`;
 const list = (posts) => `<ul class="entries">${posts.map(entry).join("")}</ul>`;
 // 一覧は全部出す（build.py と同じ）。記事は30本ほどで増分は約2KBだけ。
 function listPage(posts) {
@@ -161,7 +155,6 @@ ${back}`;
 </article>
 ${back}`;
     // 記事の中身も上からだんだん出す
-    [...main.querySelectorAll("article > *")].forEach((el, i) => el.style.setProperty("--i", i));
     scheduleImageLoad();
   } else if (slug) {
     const html = `<div class="notfound">
@@ -190,7 +183,7 @@ function renderTags(posts) {
   const el = document.getElementById("taglist");
   const html = [...counts]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([t, n], i) => `<li style="--i:${i}">${tagLink(t)} (${n})</li>`)
+    .map(([t, n], i) => `<li>${tagLink(t)} (${n})</li>`)
     .join("");
   // 事前描画済み（コメントを除いて同じ）なら描き直さない
   if (el.innerHTML.replace(/<!--.*?-->/g, "") !== html) el.innerHTML = html;
@@ -212,8 +205,7 @@ async function onRoute() {
     renderTags(posts);
     view(posts);
   } catch (e) {
-    document.getElementById("posts").innerHTML = `<p class="error">記事を読み込めませんでした。<br>
-      file:// で直接開いていないか確認してください（<code>python -m http.server</code> などで配信すると動きます）。</p>`;
+    document.getElementById("posts").innerHTML = `<p class="error">記事を読み込めませんでした。</p>`;
     console.error(e);
   }
 }

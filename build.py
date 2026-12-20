@@ -71,11 +71,6 @@ def prune_top_css(css: str) -> str:
 TOP_STYLE = f"<style data-inline>{minify_css(prune_top_css(open(os.path.join(BASE, 'style.css'), encoding='utf-8').read()))}</style>"
 
 
-# 記事遷移をプリレンダリングする。Chrome/Edge ではホバーで裏読み込みされ、
-# クリックと同時に開く。moderate なので表示だけでは走らない。
-SPECULATION_RULES = """<script type="speculationrules">
-{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}
-</script>"""
 
 items = []
 for name in sorted(os.listdir(POSTS), reverse=True):
@@ -139,8 +134,6 @@ page = replace_between(page, "<!-- TAGS:START -->", "<!-- TAGS:END -->", tag_htm
 # トップページも CSS インライン化 + Speculation Rules（何度走らせても同じ結果）。
 page = re.sub(r'<link rel="stylesheet" href="/style\.css">|<style data-inline>.*?</style>',
               lambda _: TOP_STYLE, page, count=1, flags=re.S)
-if "speculationrules" not in page:
-    page = page.replace("</body>", SPECULATION_RULES + "\n</body>", 1)
 open(INDEX, "w", encoding="utf-8", newline="\n").write(minify_html(page))
 
 print(f"{len(items)} posts -> posts.json + index.html prerendered")
@@ -329,7 +322,7 @@ def page_html(*, title, desc, canonical, og_type, og_image, og_dims, json_ld, ma
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{og_image}">
 <link rel="alternate" type="application/rss+xml" title="日々のメモ" href="/feed.xml">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 312'%3E%3Crect width='312' height='312' fill='white'/%3E %3Cpath d='M191,277c11.4-13.1,73.4,.26,97-35c17.2-25.7,10.9-75.1,3.5-103.5c-7.1-26.9-21.3-56.2-44-73.2C190.6,22.7,82.5,44.6,48.6,107.5c-12.9,23.9-13.2,44.8-12.9,71.2c.35,33.7,13.4,63.7,41.6,83.5C107,283.1,137.7,267.4,166,280c-.33,.99-.66,2-1,3c-21.2,1.4-51.4,6.8-72.1-.25c-11.5-3.9-22.3-14.3-30.8-22.7c-25-24.4-35.2-51.5-35.7-86.2C25,78.2,107.4,24.4,197.6,36.9c28.2,3.9,54,17.8,72.3,39.6c31.4,37.4,55.4,136.6,19.1,176.5c-13.1,14.4-33.5,19.8-51.8,23.6c-15.1,3.1-32.3,9.8-46.2,.35Z'/%3E %3Cpath d='M220,133c-1.3-.66-2.6-1.3-4-2c.33-.99,.66-2,1-3c.66,.17,.66,.17,4,1c-.33,1.3-.66,2.6-1,4Z'/%3E %3Cpath d='M143,136c.33-1.3,.66-2.6,1-4c.99,0,2,0,3,0c0,1.3,0,2.6,0,4c-1.3,0-2.6,0-4,0Z'/%3E %3Cpath d='M163,196c5.9,8.1,10.6,60.4,29.9,48.4c9.6-6,6.4-59.9-2.9-66.4c-.14-.1-1.9-.6-2.2-.66c-.53-.1-.9-.11-1.4,.03c-7.9,2.1-24.8,17.7-30.8,3.4c-1.3-3.2-2.1-6.6-.59-9.8c5.1,.78,6.5,4,9,8c8.6-2.6,17.8-11.4,27-9.3c24.1,5.5,23.6,114.3-16.8,77.4c-8.1-7.4-19.9-42.5-11.2-51.1Z'/%3E %3Cpath d='M178,280c8.1,2.7,7.4,24.5,7,32c-2,0-4,0-6,0c-1.2-10.3-3.6-21.8-1-32Z'/%3E %3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 312'%3E%3Crect width='312' height='312' fill='white'/%3E %3Cpath d='M191,277c11-13,73,.26,97-35c17-26,11-75,4-104c-7-27-21-56-44-73C191,23,82,45,49,108c-13,24-13,45-13,71c.35,34,13,64,42,84C107,283,138,267,166,280c-.33,.99-.66,2-1,3c-21,1-51,7-72-.25c-12-4-22-14-31-23c-25-24-35-52-36-86C25,78,107,24,198,37c28,4,54,18,72,40c31,37,55,137,19,176c-13,14-34,20-52,24c-15,3-32,10-46,.35Z'/%3E %3Cpath d='M220,133c-1-.66-3-1-4-2c.33-.99,.66-2,1-3c.66,.17,.66,.17,4,1c-.33,1-.66,3-1,4Z'/%3E %3Cpath d='M143,136c.33-1,.66-3,1-4c.99,0,2,0,3,0c0,1,0,3,0,4c-1,0-3,0-4,0Z'/%3E %3Cpath d='M163,196c6,8,11,60,30,48c10-6,6-60-3-66c-.14-.1-2-.6-2-.66c-.53-.1-.9-.11-1,.03c-8,2-25,18-31,3c-1-3-2-7-.59-10c5,.78,6,4,9,8c9-3,18-11,27-9c24,6,24,114-17,77c-8-7-20-42-11-51Z'/%3E %3Cpath d='M178,280c8,3,7,24,7,32c-2,0-4,0-6,0c-1-10-4-22-1-32Z'/%3E %3C/svg%3E">
 {INLINE_STYLE}
 {json_ld}
 </head>
@@ -346,7 +339,6 @@ def page_html(*, title, desc, canonical, og_type, og_image, og_dims, json_ld, ma
 </div>
 {THEME_SCRIPT}
 {COUNTER_SCRIPT}
-{SPECULATION_RULES}
 </body>
 </html>
 """
@@ -460,7 +452,7 @@ for it in items:
 for t, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
     hits = [it for it in ordered if t in it["tags"]]
     entries_t = "".join(
-        f'<li style="--i:{i}"><span class="date">{date_label(slug_of(x))}</span><a href="/{esc(slug_of(x))}/">{esc(x["title"])}</a></li>'
+        f'<li><span class="date">{date_label(slug_of(x))}</span><a href="/{esc(slug_of(x))}/">{esc(x["title"])}</a></li>'
         for i, x in enumerate(hits))
     main_html = (f"<h1>タグ: {esc(t)}</h1>\n<ul class=\"entries\">{entries_t}</ul>\n"
                  f"<p class=\"back\"><a href=\"/\">&laquo; 記事一覧へ戻る</a></p>")
