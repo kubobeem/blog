@@ -340,6 +340,10 @@ for it in items:
     # 記事ごとの OGP 画像指定: <!-- og: images/xxx.png -->（本文には出さない）
     og_m = re.search(r"^<!--\s*og:\s*(\S+)\s*-->", md_text, re.M)
     og_dims = None
+    gen_og = os.path.join(BASE, "images", "og", s + ".png")
+    if os.path.exists(gen_og):
+        img = abs_url(f"images/og/{s}.png")
+        og_dims = (1200, 630)
     if og_m:
         img = abs_url(og_m.group(1))
         og_dims = (1200, 630)
