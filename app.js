@@ -55,7 +55,7 @@ function scheduleImageLoad() {
   if (imgTimer) clearTimeout(imgTimer);
   imgTimer = setTimeout(loadDeferredImages, 3000);
   if (counterTimer) clearTimeout(counterTimer);
-  counterTimer = setTimeout(loadCounter, 10000);
+  counterTimer = setTimeout(loadCounter, 500);
 }
 
 // 記事本文の画像も data-src 化する。寸法が分かっている画像は width/height を付けてずれ防止。

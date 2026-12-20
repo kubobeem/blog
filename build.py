@@ -24,6 +24,33 @@ def minify_css(css: str) -> str:
     css = re.sub(r"\s*([{:;,}])\s*", r"\1", css)
     return css.replace(";}", "}").strip()
 
+
+# 生成HTMLの空白を削る。pre/script/style/textarea とコメント（LISTマーカー等）は触らない。
+def minify_html(text: str) -> str:
+    parts = re.split(r"(<pre.*?</pre>|<script.*?</script>|<style.*?</style>|<textarea.*?</textarea>|<!--.*?-->)", text, flags=re.S)
+    out = []
+    for p in parts:
+        if p.startswith(("<pre", "<script", "<style", "<textarea", "<!--")):
+            out.append(p)
+        else:
+            p = re.sub(r">\s+<", "><", p)
+            p = re.sub(r"\n\s*", "\n", p)
+            out.append(p)
+    return "".join(out)
+
+# app.js を terser で minify して app.min.js に出す。無ければそのままコピー。
+def build_app_js():
+    src = os.path.join(BASE, "app.js")
+    dst = os.path.join(BASE, "app.min.js")
+    try:
+        subprocess.run(["npx", "-y", "terser", src, "-c", "-m", "-o", dst],
+                       check=True, timeout=120, capture_output=True)
+    except Exception:
+        import shutil
+        shutil.copyfile(src, dst)
+
+build_app_js()
+
 INLINE_CSS = minify_css(open(os.path.join(BASE, "style.css"), encoding="utf-8").read())
 INLINE_STYLE = f"<style data-inline>{INLINE_CSS}</style>"
 
@@ -97,7 +124,7 @@ page = re.sub(r'<link rel="stylesheet" href="/style\.css">|<style data-inline>.*
               lambda _: INLINE_STYLE, page, count=1, flags=re.S)
 if "speculationrules" not in page:
     page = page.replace("</body>", SPECULATION_RULES + "\n</body>", 1)
-open(INDEX, "w", encoding="utf-8", newline="\n").write(page)
+open(INDEX, "w", encoding="utf-8", newline="\n").write(minify_html(page))
 
 print(f"{len(items)} posts -> posts.json + index.html prerendered")
 
@@ -240,7 +267,7 @@ header_html = index_src[index_src.index("<header>"):index_src.index("</header>")
 header_html_article = header_html.replace("<h1>", '<div class="site-title">').replace("</h1>", "</div>")
 sidebar_html = index_src[index_src.index('<aside class="side">'):index_src.index("</aside>") + len("</aside>")]
 footer_html = index_src[index_src.index("<footer>"):index_src.index("</footer>") + len("</footer>")]
-# カウンタは全ページで 10 秒遅れにする。静的ページは app.js を読まないので、
+# カウンタは全ページで 0.5 秒遅れにする。静的ページは app.js を読まないので、
 # data-src のままにしておいて、下の COUNTER_SCRIPT で 10 秒後に src を入れる。
 # （以前はここで data-src を src に変えて即読み込みにしていた）
 
@@ -253,7 +280,7 @@ b.addEventListener('click',function(){r.dataset.theme=isDark()?'light':'dark';lo
 label();})();
 </script>"""
 
-# カウンタは 10 秒遅れで読む（全ページ共通）。app.js のトップページと同じ挙動。
+# カウンタは 0.5 秒遅れで読む（全ページ共通）。app.js のトップページと同じ挙動。
 COUNTER_SCRIPT = """<script>
 setTimeout(function(){document.querySelectorAll(".counter img[data-src]").forEach(function(img){img.src=img.dataset.src;img.removeAttribute("data-src");});},500);
 </script>"""
@@ -285,7 +312,7 @@ def page_html(*, title, desc, canonical, og_type, og_image, og_dims, json_ld, ma
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{og_image}">
 <link rel="alternate" type="application/rss+xml" title="日々のメモ" href="/feed.xml">
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20312%20312%27%3E%3Crect%20width%3D%27312%27%20height%3D%27312%27%20fill%3D%27white%27%2F%3E%20%3Cpath%20d%3D%22M191%2C277c11.4-13.1%2C73.4%2C.26%2C97-35c17.2-25.7%2C10.9-75.1%2C3.5-103.5c-7.1-26.9-21.3-56.2-44-73.2C190.6%2C22.7%2C82.5%2C44.6%2C48.6%2C107.5c-12.9%2C23.9-13.2%2C44.8-12.9%2C71.2c.35%2C33.7%2C13.4%2C63.7%2C41.6%2C83.5C107%2C283.1%2C137.7%2C267.4%2C166%2C280c-.33%2C.99-.66%2C2-1%2C3c-21.2%2C1.4-51.4%2C6.8-72.1-.25c-11.5-3.9-22.3-14.3-30.8-22.7c-25-24.4-35.2-51.5-35.7-86.2C25%2C78.2%2C107.4%2C24.4%2C197.6%2C36.9c28.2%2C3.9%2C54%2C17.8%2C72.3%2C39.6c31.4%2C37.4%2C55.4%2C136.6%2C19.1%2C176.5c-13.1%2C14.4-33.5%2C19.8-51.8%2C23.6c-15.1%2C3.1-32.3%2C9.8-46.2%2C.35Z%22%2F%3E%20%3Cpath%20d%3D%22M220%2C133c-1.3-.66-2.6-1.3-4-2c.33-.99%2C.66-2%2C1-3c.66%2C.17%2C.66%2C.17%2C4%2C1c-.33%2C1.3-.66%2C2.6-1%2C4Z%22%2F%3E%20%3Cpath%20d%3D%22M143%2C136c.33-1.3%2C.66-2.6%2C1-4c.99%2C0%2C2%2C0%2C3%2C0c0%2C1.3%2C0%2C2.6%2C0%2C4c-1.3%2C0-2.6%2C0-4%2C0Z%22%2F%3E%20%3Cpath%20d%3D%22M163%2C196c5.9%2C8.1%2C10.6%2C60.4%2C29.9%2C48.4c9.6-6%2C6.4-59.9-2.9-66.4c-.14-.1-1.9-.6-2.2-.66c-.53-.1-.9-.11-1.4%2C.03c-7.9%2C2.1-24.8%2C17.7-30.8%2C3.4c-1.3-3.2-2.1-6.6-.59-9.8c5.1%2C.78%2C6.5%2C4%2C9%2C8c8.6-2.6%2C17.8-11.4%2C27-9.3c24.1%2C5.5%2C23.6%2C114.3-16.8%2C77.4c-8.1-7.4-19.9-42.5-11.2-51.1Z%22%2F%3E%20%3Cpath%20d%3D%22M178%2C280c8.1%2C2.7%2C7.4%2C24.5%2C7%2C32c-2%2C0-4%2C0-6%2C0c-1.2-10.3-3.6-21.8-1-32Z%22%2F%3E%20%3C%2Fsvg%3E">
 {INLINE_STYLE}
 {json_ld}
 </head>
@@ -314,7 +341,7 @@ def write_page(rel_dir, html_text):
     d = os.path.join(BASE, rel_dir)
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(html_text)
+        f.write(minify_html(html_text))
 
 def related_for(it):
     scored = []

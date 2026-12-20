@@ -1,327 +1,48 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
-<title>Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍 - 日々のメモ</title>
-<meta name="description" content="WindowsのRTX 4060 8GBでStrata 0.2.28がQwen4-35B-A3B UD-Q4_K_XLを55.2 tok/sで動かした実測。llama.cppの2.3倍、Compactは約3倍遅い。">
-<link rel="canonical" href="https://kubobeem.tech/2026-12-06-strata-qwen4-55tps/">
-<meta property="og:type" content="article">
-<meta property="og:title" content="Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍">
-<meta property="og:description" content="WindowsのRTX 4060 8GBでStrata 0.2.28がQwen4-35B-A3B UD-Q4_K_XLを55.2 tok/sで動かした実測。llama.cppの2.3倍、Compactは約3倍遅い。">
-<meta property="og:url" content="https://kubobeem.tech/2026-12-06-strata-qwen4-55tps/">
-<meta property="og:image" content="https://kubobeem.tech/images/og/2026-12-06-strata-qwen4-55tps.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍">
-<meta name="twitter:description" content="WindowsのRTX 4060 8GBでStrata 0.2.28がQwen4-35B-A3B UD-Q4_K_XLを55.2 tok/sで動かした実測。llama.cppの2.3倍、Compactは約3倍遅い。">
-<meta name="twitter:image" content="https://kubobeem.tech/images/og/2026-12-06-strata-qwen4-55tps.png">
-<link rel="alternate" type="application/rss+xml" title="日々のメモ" href="/feed.xml">
-<link rel="icon" href="data:,">
+<title>Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍 - 日々のメモ</title><meta name="description" content="WindowsのRTX 4060 8GBでStrata 0.2.28がQwen4-35B-A3B UD-Q4_K_XLを55.2 tok/sで動かした実測。llama.cppの2.3倍、Compactは約3倍遅い。"><link rel="canonical" href="https://kubobeem.tech/2026-12-06-strata-qwen4-55tps/"><meta property="og:type" content="article"><meta property="og:title" content="Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍"><meta property="og:description" content="WindowsのRTX 4060 8GBでStrata 0.2.28がQwen4-35B-A3B UD-Q4_K_XLを55.2 tok/sで動かした実測。llama.cppの2.3倍、Compactは約3倍遅い。"><meta property="og:url" content="https://kubobeem.tech/2026-12-06-strata-qwen4-55tps/"><meta property="og:image" content="https://kubobeem.tech/images/og/2026-12-06-strata-qwen4-55tps.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍"><meta name="twitter:description" content="WindowsのRTX 4060 8GBでStrata 0.2.28がQwen4-35B-A3B UD-Q4_K_XLを55.2 tok/sで動かした実測。llama.cppの2.3倍、Compactは約3倍遅い。"><meta name="twitter:image" content="https://kubobeem.tech/images/og/2026-12-06-strata-qwen4-55tps.png"><link rel="alternate" type="application/rss+xml" title="日々のメモ" href="/feed.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20312%20312%27%3E%3Crect%20width%3D%27312%27%20height%3D%27312%27%20fill%3D%27white%27%2F%3E%20%3Cpath%20d%3D%22M191%2C277c11.4-13.1%2C73.4%2C.26%2C97-35c17.2-25.7%2C10.9-75.1%2C3.5-103.5c-7.1-26.9-21.3-56.2-44-73.2C190.6%2C22.7%2C82.5%2C44.6%2C48.6%2C107.5c-12.9%2C23.9-13.2%2C44.8-12.9%2C71.2c.35%2C33.7%2C13.4%2C63.7%2C41.6%2C83.5C107%2C283.1%2C137.7%2C267.4%2C166%2C280c-.33%2C.99-.66%2C2-1%2C3c-21.2%2C1.4-51.4%2C6.8-72.1-.25c-11.5-3.9-22.3-14.3-30.8-22.7c-25-24.4-35.2-51.5-35.7-86.2C25%2C78.2%2C107.4%2C24.4%2C197.6%2C36.9c28.2%2C3.9%2C54%2C17.8%2C72.3%2C39.6c31.4%2C37.4%2C55.4%2C136.6%2C19.1%2C176.5c-13.1%2C14.4-33.5%2C19.8-51.8%2C23.6c-15.1%2C3.1-32.3%2C9.8-46.2%2C.35Z%22%2F%3E%20%3Cpath%20d%3D%22M220%2C133c-1.3-.66-2.6-1.3-4-2c.33-.99%2C.66-2%2C1-3c.66%2C.17%2C.66%2C.17%2C4%2C1c-.33%2C1.3-.66%2C2.6-1%2C4Z%22%2F%3E%20%3Cpath%20d%3D%22M143%2C136c.33-1.3%2C.66-2.6%2C1-4c.99%2C0%2C2%2C0%2C3%2C0c0%2C1.3%2C0%2C2.6%2C0%2C4c-1.3%2C0-2.6%2C0-4%2C0Z%22%2F%3E%20%3Cpath%20d%3D%22M163%2C196c5.9%2C8.1%2C10.6%2C60.4%2C29.9%2C48.4c9.6-6%2C6.4-59.9-2.9-66.4c-.14-.1-1.9-.6-2.2-.66c-.53-.1-.9-.11-1.4%2C.03c-7.9%2C2.1-24.8%2C17.7-30.8%2C3.4c-1.3-3.2-2.1-6.6-.59-9.8c5.1%2C.78%2C6.5%2C4%2C9%2C8c8.6-2.6%2C17.8-11.4%2C27-9.3c24.1%2C5.5%2C23.6%2C114.3-16.8%2C77.4c-8.1-7.4-19.9-42.5-11.2-51.1Z%22%2F%3E%20%3Cpath%20d%3D%22M178%2C280c8.1%2C2.7%2C7.4%2C24.5%2C7%2C32c-2%2C0-4%2C0-6%2C0c-1.2-10.3-3.6-21.8-1-32Z%22%2F%3E%20%3C%2Fsvg%3E">
 <style data-inline>:root{color-scheme:light;--bg:#eeeeee;--panel:#fff;--fg:#333;--fg-strong:#444;--muted:#888;--date:#999;--line:#ccc;--line-strong:#999;--pre:#fbfbfb;--code:#f4f4f4;--quote-bg:#fafafa;--quote-fg:#666;--th:#f0f0f0;--link:#0055aa;--visited:#774488;--hover:#cc0000;--hover-bg:#ffffcc;--error-bg:#fff6f6;--error-line:#dbb;--error-fg:#a33}:root[data-theme="dark"]{color-scheme:dark;--bg:#1b1b1b;--panel:#232323;--fg:#c9c9c9;--fg-strong:#e2e2e2;--muted:#8b8b8b;--date:#8b8b8b;--line:#444;--line-strong:#666;--pre:#1a1a1a;--code:#2b2b2b;--quote-bg:#292929;--quote-fg:#aaa;--th:#2e2e2e;--link:#7fb2ff;--visited:#c39cff;--hover:#ff9090;--hover-bg:#3b3b2a;--error-bg:#2a1d1d;--error-line:#633;--error-fg:#e99}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;padding:12px 8px;background:var(--bg);color:var(--fg);font-family:"MS PGothic","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;font-size:13px;line-height:1.6}.wrap{max-width:820px;margin:0 auto;padding:16px 20px 20px;background:var(--panel);border:1px solid var(--line)}header{border-bottom:3px double var(--line-strong);padding-bottom:8px;margin-bottom:16px}header h1,header .site-title{font-size:18px;margin:0;font-weight:bold}header h1 a,header h1 a:visited,header .site-title a,header .site-title a:visited{color:var(--fg);text-decoration:none}header .desc{margin:2px 0 0;font-size:11px;color:var(--muted)}.layout{display:flex;gap:24px;align-items:flex-start}main{flex:1;min-width:0}.side{width:200px;flex:0 0 200px;font-size:11px;color:var(--quote-fg)}.side h3{margin:0 0 4px;padding-bottom:2px;font-size:12px;color:var(--fg-strong);border-bottom:1px dotted var(--line)}.side p{margin:0 0 18px}.side ul{margin:0 0 18px;padding-left:16px;list-style:square}.side .counter{margin-bottom:18px}.side .counter img{max-width:100%}.theme-toggle{margin:0 0 16px;padding:0;background:none;border:0;color:var(--link);font:inherit;text-decoration:underline;cursor:pointer}.theme-toggle:hover{color:var(--hover);background:var(--hover-bg)}.entries{margin:0;padding:0;list-style:none}.entries li{padding:5px 0;border-bottom:1px dotted var(--line)}.entries .date{display:inline-block;width:76px;margin-right:8px;color:var(--date)}.more{margin-top:12px}.more button{padding:0;background:none;border:0;color:var(--link);font:inherit;text-decoration:underline;cursor:pointer}.more button:hover{color:var(--hover);background:var(--hover-bg)}article{padding-bottom:18px;border-bottom:1px dashed var(--line)}article h1{margin:0 0 2px;padding-bottom:2px;font-size:15px;line-height:1.5;border-bottom:1px solid var(--line-strong)}.date{margin:0 0 12px;font-size:11px;color:var(--muted)}article p{margin:0 0 0.7em;overflow-wrap:break-word}article a{overflow-wrap:break-word}article h3{margin:1.2em 0 0.3em;font-size:13px;border-bottom:1px dotted var(--line)}.back{margin-top:16px;font-size:12px}.tags,.related{margin:14px 0 0;padding-top:6px;border-top:1px dotted var(--line);font-size:11px;color:var(--muted)}.prevnext{margin:14px 0 0;padding-top:6px;border-top:1px dotted var(--line);font-size:11px;color:var(--muted)}.related a{margin-right:2px}.notfound h2{margin:8px 0 12px;padding:0;font-size:40px;color:var(--line-strong);border:0;text-align:center}.notfound p{text-align:center}a{color:var(--link);text-decoration:underline}a:visited{color:var(--visited)}a:hover{color:var(--hover);background:var(--hover-bg)}pre{margin:0 0 0.8em;padding:6px 8px;background:var(--pre);border:1px solid var(--line);overflow-x:auto;font-size:12px;line-height:1.5}code{font-family:Consolas,"Courier New","Noto Sans Mono CJK JP",monospace;font-size:12px}:not(pre) > code{background:var(--code);padding:0 2px}blockquote{margin:0 0 0.8em;padding:4px 10px;background:var(--quote-bg);border-left:3px solid var(--line);color:var(--quote-fg)}blockquote strong{color:var(--fg-strong);font-weight:normal}table{border-collapse:collapse;margin:0 0 0.8em;font-size:12px}th,td{border:1px solid var(--line);padding:2px 8px}th{background:var(--th);font-weight:normal}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@media (prefers-reduced-motion:no-preference){ul.entries li,#taglist li{animation:rise .45s both;animation-delay:calc(min(var(--i,0),24) * 45ms)}article > *{animation:rise .45s both;animation-delay:calc(min(var(--i,0),20) * 60ms)}}img{max-width:100%;height:auto}.loading,.error{color:var(--muted)}.error{padding:8px;border:1px solid var(--error-line);background:var(--error-bg);color:var(--error-fg)}footer{margin-top:16px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);text-align:center}@media (max-width:640px){body{padding:0;font-size:15px;line-height:1.7}.wrap{border:0;padding:12px 14px 16px}.layout{display:block}.side{width:auto;margin-top:20px}header h1,header .site-title{font-size:20px}article h1{font-size:17px}.entries li{padding:8px 0}.entries .date{display:block;width:auto;margin:0 0 2px;font-size:11px}table{display:block;max-width:100%;overflow-x:auto}.theme-toggle{padding:8px 0}.side a,.entries a{line-height:1.7}header .desc{font-size:12px}.side{font-size:13px}.side h3{font-size:13px}.date{font-size:12px}.tags,.related,.prevnext{font-size:12px}pre,code{font-size:13px}footer{font-size:12px}.entries a{display:block;padding:8px 0}.entries li{padding:2px 0}.theme-toggle{display:inline-block;min-height:44px;padding:10px 4px}.back a{display:inline-block;padding:10px 0}.more button{display:inline-block;min-height:44px;padding:10px 4px}.side a{display:inline-block;padding:3px 0}.tags a,.related a{display:inline-block;padding:4px 2px}}.comments{margin-top:2.5em;border-top:1px solid #ccc;padding-top:1em}.comment{margin:1em 0}.comment-meta{font-weight:bold;margin:0 0 .2em}.comment-meta span{font-weight:normal;color:#888;font-size:.85em}.comment p{margin:.2em 0}.comment-none{color:#888}#comment-form input,#comment-form textarea{display:block;width:100%;box-sizing:border-box;margin:.4em 0;padding:.5em;font:inherit}#comment-form button{padding:.5em 1.2em;font:inherit;cursor:pointer}</style>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍", "description": "WindowsのRTX 4060 8GBでStrata 0.2.28がQwen4-35B-A3B UD-Q4_K_XLを55.2 tok/sで動かした実測。llama.cppの2.3倍、Compactは約3倍遅い。", "image": "https://kubobeem.tech/images/og/2026-12-06-strata-qwen4-55tps.png", "author": {"@type": "Person", "name": "kubobeem", "sameAs": ["https://github.com/kubobeem", "https://x.com/qa_a_aa"]}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://kubobeem.tech/2026-12-06-strata-qwen4-55tps/"}, "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "日々のメモ", "item": "https://kubobeem.tech/"}, {"@type": "ListItem", "position": 2, "name": "Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍", "item": "https://kubobeem.tech/2026-12-06-strata-qwen4-55tps/"}]}, "inLanguage": "ja", "datePublished": "2026-12-06T00:00:00+09:00"}
 </script>
-</head>
-<body>
-<div class="wrap">
-<header>
-  <div class="site-title"><a href="/">日々のメモ</a></div>
-  <p class="desc">適当に実行したメモたち</p>
-</header>
-<div class="layout">
-<main id="posts">
-<article>
-  <h1>Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍</h1>
-  <p class="date">2026-12-06</p>
-  <!-- desc: WindowsのRTX 4060 8GBでStrata 0.2.28がQwen4-35B-A3B UD-Q4_K_XLを55.2 tok/sで動かした実測。llama.cppの2.3倍、Compactは約3倍遅い。 -->
-
-<p>同じ重み、同じ128Kコンテキスト、同じRTX 4060 8GBで比べた。Qwen4-35B-A3B（UD-Q4_K_XL）で、Strata 0.2.28が55.2 tok/s出た。llama.cppの2.3倍。</p>
-<h2>測った数字</h2>
-<table>
-<thead>
-<tr>
-<th>エンジン</th>
-<th>decode</th>
-<th>prefill</th>
-<th>VRAM</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>llama.cpp (b13023)</td>
-<td>23.6 tok/s</td>
-<td>276 tok/s</td>
-<td>7852 MiB</td>
-</tr>
-<tr>
-<td>llama.cpp + draft-mtp</td>
-<td>24.6 tok/s</td>
-<td>—</td>
-<td>7799 MiB</td>
-</tr>
-<tr>
-<td>Strata 0.2.28</td>
-<td>55.2 tok/s</td>
-<td>798 tok/s</td>
-<td>6864 MiB</td>
-</tr>
-</tbody></table>
-<p>decodeだけじゃなくprefillも2.9倍、VRAMは1GB近く少ない。速いのに軽い。</p>
-<h2>エンジンログの内訳</h2>
+</head><body><div class="wrap"><header><div class="site-title"><a href="/">日々のメモ</a></div><p class="desc">適当に実行したメモたち</p></header><div class="layout"><main id="posts"><article><h1>Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍</h1><p class="date">2026-12-06</p>
+<!-- desc: WindowsのRTX 4060 8GBでStrata 0.2.28がQwen4-35B-A3B UD-Q4_K_XLを55.2 tok/sで動かした実測。llama.cppの2.3倍、Compactは約3倍遅い。 -->
+<p>同じ重み、同じ128Kコンテキスト、同じRTX 4060 8GBで比べた。Qwen4-35B-A3B（UD-Q4_K_XL）で、Strata 0.2.28が55.2 tok/s出た。llama.cppの2.3倍。</p><h2>測った数字</h2><table><thead><tr><th>エンジン</th><th>decode</th><th>prefill</th><th>VRAM</th></tr></thead><tbody><tr><td>llama.cpp (b13023)</td><td>23.6 tok/s</td><td>276 tok/s</td><td>7852 MiB</td></tr><tr><td>llama.cpp + draft-mtp</td><td>24.6 tok/s</td><td>—</td><td>7799 MiB</td></tr><tr><td>Strata 0.2.28</td><td>55.2 tok/s</td><td>798 tok/s</td><td>6864 MiB</td></tr></tbody></table><p>decodeだけじゃなくprefillも2.9倍、VRAMは1GB近く少ない。速いのに軽い。</p><h2>エンジンログの内訳</h2>
 <pre><code>prompt 44 tokens, 400 generated in 7246 ms (55.2 tok/s),
 drafts accepted 217 of 278
 decode expert cache hit rate: 54.8%
 KV streaming: 99.61% of 283530 block reads hit VRAM
 </code></pre>
-<p>draftの受理率は217/278で78%。expertキャッシュのヒット率は54.8%。KVのブロック読み込みは99.61%がVRAMで当たってる。</p>
-<h2>勝ち筋は3つ</h2>
-<ol>
-<li><strong>MTP投機デコードの受理率78%</strong>。llama.cppは既定だとMTPを読まない設定だった。draft-mtpを付けても24.6までしか伸びない。</li>
-<li><strong>expertのLRUキャッシュ + PCIe/CPUの自動配分</strong>（pcie_frac 0.15）。llama.cppの<code>--n-cpu-moe</code>みたいな固定割り当てじゃなく、トークンごとのルーティングに追従する分だけ無駄が少ない。</li>
-<li><strong>KVの99.6%をVRAMに保持</strong>。ここが一番効いてる気がする。</li>
-</ol>
-<h2>設定</h2>
-<p>そのまま保存済み。</p>
+<p>draftの受理率は217/278で78%。expertキャッシュのヒット率は54.8%。KVのブロック読み込みは99.61%がVRAMで当たってる。</p><h2>勝ち筋は3つ</h2><ol><li><strong>MTP投機デコードの受理率78%</strong>。llama.cppは既定だとMTPを読まない設定だった。draft-mtpを付けても24.6までしか伸びない。</li><li><strong>expertのLRUキャッシュ + PCIe/CPUの自動配分</strong>（pcie_frac 0.15）。llama.cppの<code>--n-cpu-moe</code>みたいな固定割り当てじゃなく、トークンごとのルーティングに追従する分だけ無駄が少ない。</li><li><strong>KVの99.6%をVRAMに保持</strong>。ここが一番効いてる気がする。</li></ol><h2>設定</h2><p>そのまま保存済み。</p>
 <pre><code>strata launch --family qwen4-35b-a3b --model UD-Q4_K_XL --model-path &quot;D:\ai\Qwen4-35B-A3B-UD-Q4_K_XL\UD-Q4_K_XL&quot; --context 131072 --mtp on --port 8090 --no-tui --yes
 </code></pre>
-<p>再開は<code>strata launch --status</code>、停止は<code>strata launch --stop</code>。既に落としたGGUFをそのまま使うので追加DLはゼロ、必要だったのはエンジン613MBだけ。</p>
-<h2>KaiにQwen4対応を入れる意味はない</h2>
-<p>Kaiフォークの実態をupstreamとの差分で見た。Kaiは12/04時点のスナップショット。</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>ファイル数</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Kai</td>
-<td>562</td>
-</tr>
-<tr>
-<td>upstream</td>
-<td>933</td>
-</tr>
-</tbody></table>
-<p>Kai固有は35ファイル（GGUFカーネル、Turing対応、GDN演算）。<code>qwen4_exp/gdn.py</code>、<code>gdn_reference.py</code>など。</p>
-<p>Kaiに無いのは<code>qwen4_exp/gguf.py</code>と<code>qwen4_exp/mtp.py</code>。Qwen4のGGUF読み込みとMTPが未実装。upstreamには上記2つ + spec/（投機デコード基盤）15ファイルがある。</p>
-<p>つまり「KaiにQwen4対応を入れる」= upstreamの<code>qwen4_exp/gguf.py</code> + <code>mtp.py</code> + <code>models/register.py</code>の登録を移植する作業。ただしupstream 0.2.4は既にQwen4 GGUFを読めた（MoE experts: gguf via ggml / PLE disk backendまで到達）。なので移植する意味がない。</p>
-<p>ネイティブWindows移植もやる価値なし。PyPIのwheelはmanylinux_2_27_x86_64のみで、Windows wheelは存在しない。依存にtriton（platform_system==&quot;Linux&quot;）とtorch 2.14があり、TritonはWindows非対応（triton-windowsはflashlib 0.4.0の検証外）。さらにtvm_ffiのJITがninja + nvccで.cuをビルドする前提なので、Windows移植は「Tritonの代替 + ビルド系の再実装 + デーモンのfork/signal周り」で数日規模。WSL2で動く以上、やる価値はない。</p>
-<h2>追記：Speedyも測った（12/06）</h2>
-<p>結論から：<strong>この8GB環境では、どのforkも本家Strataを超えなかった</strong>。Speedyの正体も判明した。</p>
-<p>Speedyのセットアップはdry-runで、既存のUD-Q4_K_XLをそのまま使い（サイズ一致を確認済み、ハードリンクで再利用）、追加DLはMTPサイドカー2.0GBとllama.cppのgguf-pyのみ。8GB 1枚向けに128Kコンテキスト・MTPオンの設定が生成される。シャード1（24.7GB）のSHA-256検証→pack変換（iq_pack）→expert profile→MTP drafter変換→設定書き出し、の順で進んだ。</p>
-<table>
-<thead>
-<tr>
-<th>エンジン</th>
-<th>decode</th>
-<th>prefill 1.3K</th>
-<th>VRAM</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>llama.cpp b13023 +draft-mtp</td>
-<td>24.6</td>
-<td>276</td>
-<td>7799</td>
-</tr>
-<tr>
-<td><strong>本家 Strata 0.2.28（engine 0.1.75.1）</strong></td>
-<td><strong>55.2 / 56.1</strong></td>
-<td><strong>798</strong></td>
-<td>6864</td>
-</tr>
-<tr>
-<td>Speedy 0.6.9（engine 0.1.53）自動8GB設定</td>
-<td>45.6–48.6</td>
-<td>150</td>
-<td>7397</td>
-</tr>
-<tr>
-<td>Speedy 0.6.9 + 本家同等フラグ</td>
-<td>55.6（継続64.7）</td>
-<td>493</td>
-<td>7600</td>
-</tr>
-</tbody></table>
-<p>サーバログの生値：</p>
+<p>再開は<code>strata launch --status</code>、停止は<code>strata launch --stop</code>。既に落としたGGUFをそのまま使うので追加DLはゼロ、必要だったのはエンジン613MBだけ。</p><h2>KaiにQwen4対応を入れる意味はない</h2><p>Kaiフォークの実態をupstreamとの差分で見た。Kaiは12/04時点のスナップショット。</p><table><thead><tr><th></th><th>ファイル数</th></tr></thead><tbody><tr><td>Kai</td><td>562</td></tr><tr><td>upstream</td><td>933</td></tr></tbody></table><p>Kai固有は35ファイル（GGUFカーネル、Turing対応、GDN演算）。<code>qwen4_exp/gdn.py</code>、<code>gdn_reference.py</code>など。</p><p>Kaiに無いのは<code>qwen4_exp/gguf.py</code>と<code>qwen4_exp/mtp.py</code>。Qwen4のGGUF読み込みとMTPが未実装。upstreamには上記2つ + spec/（投機デコード基盤）15ファイルがある。</p><p>つまり「KaiにQwen4対応を入れる」= upstreamの<code>qwen4_exp/gguf.py</code> + <code>mtp.py</code> + <code>models/register.py</code>の登録を移植する作業。ただしupstream 0.2.4は既にQwen4 GGUFを読めた（MoE experts: gguf via ggml / PLE disk backendまで到達）。なので移植する意味がない。</p><p>ネイティブWindows移植もやる価値なし。PyPIのwheelはmanylinux_2_27_x86_64のみで、Windows wheelは存在しない。依存にtriton（platform_system==&quot;Linux&quot;）とtorch 2.14があり、TritonはWindows非対応（triton-windowsはflashlib 0.4.0の検証外）。さらにtvm_ffiのJITがninja + nvccで.cuをビルドする前提なので、Windows移植は「Tritonの代替 + ビルド系の再実装 + デーモンのfork/signal周り」で数日規模。WSL2で動く以上、やる価値はない。</p><h2>追記：Speedyも測った（12/06）</h2><p>結論から：<strong>この8GB環境では、どのforkも本家Strataを超えなかった</strong>。Speedyの正体も判明した。</p><p>Speedyのセットアップはdry-runで、既存のUD-Q4_K_XLをそのまま使い（サイズ一致を確認済み、ハードリンクで再利用）、追加DLはMTPサイドカー2.0GBとllama.cppのgguf-pyのみ。8GB 1枚向けに128Kコンテキスト・MTPオンの設定が生成される。シャード1（24.7GB）のSHA-256検証→pack変換（iq_pack）→expert profile→MTP drafter変換→設定書き出し、の順で進んだ。</p><table><thead><tr><th>エンジン</th><th>decode</th><th>prefill 1.3K</th><th>VRAM</th></tr></thead><tbody><tr><td>llama.cpp b13023 +draft-mtp</td><td>24.6</td><td>276</td><td>7799</td></tr><tr><td><strong>本家 Strata 0.2.28（engine 0.1.75.1）</strong></td><td><strong>55.2 / 56.1</strong></td><td><strong>798</strong></td><td>6864</td></tr><tr><td>Speedy 0.6.9（engine 0.1.53）自動8GB設定</td><td>45.6–48.6</td><td>150</td><td>7397</td></tr><tr><td>Speedy 0.6.9 + 本家同等フラグ</td><td>55.6（継続64.7）</td><td>493</td><td>7600</td></tr></tbody></table><p>サーバログの生値：</p>
 <pre><code>本家 : 400 generated in 7246 ms (55.2 tok/s), drafts accepted 217 of 278
        prompt 1353 = 0 reused + 1353 read in 1696 ms (797.9 tok/s)
 Speedy: 200 generated in 3599 ms (55.6 tok/s) / 183 in 2827 ms (64.7 tok/s)
        prompt 1353 = 0 reused + 1353 read in 2747 ms (492.6 tok/s)
 </code></pre>
-<p>分かったこと：</p>
-<ul>
-<li><strong>Speedyのエンジンは0.1.53</strong>。本家は<strong>0.1.75.1</strong>。つまりSpeedyは「新しい高性能fork」ではなく<strong>旧エンジン + 環境変数チューニング</strong>だった（<code>strata-qwen4.exe --version</code> → <code>strata 0.1.53</code>）。</li>
-<li>decodeは本家とほぼ同じ（55.2 vs 55.6）。わずかに速く見えたのは、Speedyのserve層がthinkingを200で切って2段生成し、2段目が会話キャッシュで温まって64 tok/s出るため。エンジン素の速度差ではない。</li>
-<li><strong>prefillは本家が1.6倍速い</strong>（798 vs 493）。本家0.1.75の融合プロンプトカーネル（<code>chunks of 6144+ run 40/40 layers on the fused kernels</code>）がSpeedy 0.1.53に無いため。docsの「173 tok/s」は20GBカード前提で、8GBのprefillには効かない。</li>
-<li>Speedyの自動8GB設定はVRAM残488MiBまで詰めており、エンジン自身が「decodeが数 tok/sに落ちる危険」と警告していた。</li>
-</ul>
-<p>本家Strata 0.2.28がこの構成の最速。forkに乗り換える価値はなし。再開コマンド：</p>
+<p>分かったこと：</p><ul><li><strong>Speedyのエンジンは0.1.53</strong>。本家は<strong>0.1.75.1</strong>。つまりSpeedyは「新しい高性能fork」ではなく<strong>旧エンジン + 環境変数チューニング</strong>だった（<code>strata-qwen4.exe --version</code> → <code>strata 0.1.53</code>）。</li><li>decodeは本家とほぼ同じ（55.2 vs 55.6）。わずかに速く見えたのは、Speedyのserve層がthinkingを200で切って2段生成し、2段目が会話キャッシュで温まって64 tok/s出るため。エンジン素の速度差ではない。</li><li><strong>prefillは本家が1.6倍速い</strong>（798 vs 493）。本家0.1.75の融合プロンプトカーネル（<code>chunks of 6144+ run 40/40 layers on the fused kernels</code>）がSpeedy 0.1.53に無いため。docsの「173 tok/s」は20GBカード前提で、8GBのprefillには効かない。</li><li>Speedyの自動8GB設定はVRAM残488MiBまで詰めており、エンジン自身が「decodeが数 tok/sに落ちる危険」と警告していた。</li></ul><p>本家Strata 0.2.28がこの構成の最速。forkに乗り換える価値はなし。再開コマンド：</p>
 <pre><code>strata launch --family qwen4-35b-a3b --model UD-Q4_K_XL --model-path &quot;D:\ai\Qwen4-35B-A3B-UD-Q4_K_XL\UD-Q4_K_XL&quot; --context 131072 --mtp on --vision off --tune quick --access local --port 8090 --no-tui --yes
 </code></pre>
-<p>残る速度レバーは<strong>量子化を落とす</strong>ことだけ。wiseaserのレシピ（本家0.1.74 + UD-IQ4_XSで3060 8GB約70 tok/s）は本家系のままなので、Q4_K_XL → IQ4_XSに替えれば<del>70が狙えるが、これはforkではなく<strong>モデル（量子化）の変更</strong>で品質が下がる。やるなら</del>20GBの追加DLが要る。</p>
-<p>後片付け：エンジンは停止済み（VRAM 845MiB、8090/8091/8092すべてdown）。Speedy一式は<code>D:\ai\speedy</code>、<code>D:\ai\speedy-src</code>、<code>D:\ai\Qwen4-35B-A3B-UD-Q4_K_XL\qwen4-35b-a3b</code>（約3GB、本家GGUFへのハードリンク）に残してある。不要なら削除可。</p>
-<h2>追記：実運用の定常値は 50 tok/s 前後（12/06）</h2>
-<p>ベンチの 55〜56 tok/s は短い条件での数字。実際に使い続けた定常値は 50 tok/s 前後。</p>
-<p>新規 3 リクエスト（400 トークン生成、短文脈）: decode 51.8 / 49.4 / 50.9 tok/s、prefill 39〜61 tok/s（4〜44 tok）、MTP 採用率 74〜78%。</p>
-<p>ログ集計 128 リクエスト: decode 平均 50.1 tok/s（最小 36.4 / 最大 70.6）。長文脈（2 万トークン超、87 件）でも平均 50.4 tok/s で、文脈が伸びても落ちない。prefill は文脈の再利用次第で幅が大きい（新規読み込み 798 tok/s 〜 ほぼ全再利用時 42 tok/s）。</p>
-<p>実際の opencode セッション（28k〜31k トークン文脈）: decode 46.5〜65.5 tok/s、prefill 315〜459 tok/s、1 リクエスト 4〜17 秒。例: prompt 31008 tok（30993 再利用）→ 448 tok 生成を 8.8 秒。</p>
-<p>ベンチより若干低いのは --tune quick の設定と、会話キャッシュ・チェックポイントが効いて VRAM を 7298/8188 MiB まで使っているため。モデルや量子化を変えずに済む範囲では、この 50 tok/s 前後が現在の定常値。</p>
-<h2>追記：.strata Compact は 8GB では 3 倍遅い（12/07）</h2>
-<p>結論は逆だった。Compact はこの 8GB では約 3 倍遅い。</p>
-<p>同一 8080・同一 128K 設定・実測:</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>decode</th>
-<th>prefill</th>
-<th>VRAM</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>UD-Q4_K_XL (GGUF、今まで)</td>
-<td>50 tok/s</td>
-<td>300〜460</td>
-<td>7159 MiB</td>
-</tr>
-<tr>
-<td>Compact (.strata)</td>
-<td>16.7 / 18.5 tok/s</td>
-<td>226〜265</td>
-<td>7765 MiB</td>
-</tr>
-</tbody></table>
-<p>5.7K トークンの文脈でも <code>predicted_per_second: 18.5</code>、<code>draft_n 161 → accepted 96</code>（MTP は効いている）。速度は文脈長にほぼ依存せず 18 tok/s 前後。</p>
-<p>理由（エンジンログ実測）:</p>
+<p>残る速度レバーは<strong>量子化を落とす</strong>ことだけ。wiseaserのレシピ（本家0.1.74 + UD-IQ4_XSで3060 8GB約70 tok/s）は本家系のままなので、Q4_K_XL → IQ4_XSに替えれば<del>70が狙えるが、これはforkではなく<strong>モデル（量子化）の変更</strong>で品質が下がる。やるなら</del>20GBの追加DLが要る。</p><p>後片付け：エンジンは停止済み（VRAM 845MiB、8090/8091/8092すべてdown）。Speedy一式は<code>D:\ai\speedy</code>、<code>D:\ai\speedy-src</code>、<code>D:\ai\Qwen4-35B-A3B-UD-Q4_K_XL\qwen4-35b-a3b</code>（約3GB、本家GGUFへのハードリンク）に残してある。不要なら削除可。</p><h2>追記：実運用の定常値は 50 tok/s 前後（12/06）</h2><p>ベンチの 55〜56 tok/s は短い条件での数字。実際に使い続けた定常値は 50 tok/s 前後。</p><p>新規 3 リクエスト（400 トークン生成、短文脈）: decode 51.8 / 49.4 / 50.9 tok/s、prefill 39〜61 tok/s（4〜44 tok）、MTP 採用率 74〜78%。</p><p>ログ集計 128 リクエスト: decode 平均 50.1 tok/s（最小 36.4 / 最大 70.6）。長文脈（2 万トークン超、87 件）でも平均 50.4 tok/s で、文脈が伸びても落ちない。prefill は文脈の再利用次第で幅が大きい（新規読み込み 798 tok/s 〜 ほぼ全再利用時 42 tok/s）。</p><p>実際の opencode セッション（28k〜31k トークン文脈）: decode 46.5〜65.5 tok/s、prefill 315〜459 tok/s、1 リクエスト 4〜17 秒。例: prompt 31008 tok（30993 再利用）→ 448 tok 生成を 8.8 秒。</p><p>ベンチより若干低いのは --tune quick の設定と、会話キャッシュ・チェックポイントが効いて VRAM を 7298/8188 MiB まで使っているため。モデルや量子化を変えずに済む範囲では、この 50 tok/s 前後が現在の定常値。</p><h2>追記：.strata Compact は 8GB では 3 倍遅い（12/07）</h2><p>結論は逆だった。Compact はこの 8GB では約 3 倍遅い。</p><p>同一 8080・同一 128K 設定・実測:</p><table><thead><tr><th></th><th>decode</th><th>prefill</th><th>VRAM</th></tr></thead><tbody><tr><td>UD-Q4_K_XL (GGUF、今まで)</td><td>50 tok/s</td><td>300〜460</td><td>7159 MiB</td></tr><tr><td>Compact (.strata)</td><td>16.7 / 18.5 tok/s</td><td>226〜265</td><td>7765 MiB</td></tr></tbody></table><p>5.7K トークンの文脈でも <code>predicted_per_second: 18.5</code>、<code>draft_n 161 → accepted 96</code>（MTP は効いている）。速度は文脈長にほぼ依存せず 18 tok/s 前後。</p><p>理由（エンジンログ実測）:</p>
 <pre><code>q4lite tier: 2720 of 8189 MiB of experts on the card (26.5 % of the experts), the rest in pinned RAM
 experts: 2718 in VRAM (2.66 GiB), 7522 in pinned host memory (5.34 GiB), ranked by STRP profile
 PLE table: locked in RAM (20.3 GiB; RAM budget 45.9 GiB, experts pinned 6.5 GiB)
 </code></pre>
-<p>Compact は専門家 8 GiB のうち 26.5% しか VRAM に載らず、残りを毎トークン RAM から引く。GGUF 側は専門家キャッシュのヒット率が約 50% あったため、必要 VRAM は大きくても実際の転送量が少なく済んでいた。さらに PLE が Q8_0（20.3 GiB）で RAM 側も重い。</p>
-<p>VRAM 必要量 14.1 GiB vs 26.9 GiB だから Compact が有利、という見立ては外れ。8GB では GGUF のほうが速い。Balanced/Ultra はさらに VRAM を食うので論外。</p>
-<p>品質で区別する件: 品質優先 = 今の <code>qwen4-128k</code>（Q4_K_XL、50 tok/s）が速度も上なので、実質これ一択。<code>qwen4-compact</code> プリセットは保存済み（<code>strata runtime start --profile launch-qwen4-compact</code> で切替可）だが、8GB では使う理由がない。</p>
-<p>サーバーは停止、VRAM 1119 MiB。ディスクは Compact 一式で 47 GB 消費（空き 167.1 GB）。不要なら削除可。</p>
-<h2>追記：strata bench の正式測定（12/07）</h2>
-<p><code>strata bench</code> を回した。3分51秒、21/21 リクエスト成功、失敗 0。128K 設定、中央値：</p>
-<table>
-<thead>
-<tr>
-<th>ケース</th>
-<th>prefill</th>
-<th>decode</th>
-<th>TTFT</th>
-<th>合計</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>short（約80 tok）</td>
-<td>—</td>
-<td>48.2（45.1–49.3）</td>
-<td>0.83s</td>
-<td>11.4s</td>
-</tr>
-<tr>
-<td>prompt 4K</td>
-<td>928 tok/s</td>
-<td>44.0（43.4–49.1）</td>
-<td>4.42s</td>
-<td>16.0s</td>
-</tr>
-<tr>
-<td>prompt 16K</td>
-<td>1000 tok/s</td>
-<td>45.7（42.5–47.1）</td>
-<td>16.42s</td>
-<td>27.5s</td>
-</tr>
-</tbody></table>
-<p>prefill の実力は約 1000 tok/s。前にログから拾った 300〜460 tok/s は会話キャッシュ再利用時の値だった。decode は文脈が伸びても 44〜48 tok/s でほぼ横ばい。専門家キャッシュが効いている。</p>
-<p>品質チェックは 10/12 合格。落ちたのは I2 と R4、「JSON を 1 個だけ返す」指示に沿わず前後に文章が付いた。ツール呼び出し 4/4、検索 3/4、指示 3/4 は合格。</p>
-<p>注意：ベンチは reasoning_effort xhigh・512 トークン上限で実行。性能リクエストは全部「上限到達（思考中に切れた）」なので、合計は回答完了までの時間ではなく上限までの時間。4K では最初の回答まで 14.7 秒かかっている（xhigh の思考が長い）。opencode で体感が重いなら reasoning_effort を medium/low に下げるのが効く。</p>
-<p>モデルファイルは SATA SSD（TOSHIBA THNSNJ512GCSU）上。専門家の読み出しが絡むので、NVMe に移すと底上げの余地あり。</p>
-<p>レポート：<code>D:\code\bench-results\2026-12-07-standard-rtx-4060-64c4e377\README.md</code>（詳細は outputs.jsonl）。ベンチ後サーバーは停止、VRAM 1015 MiB。</p>
-<h2>Qwen4が作った例</h2>
-<ul>
-<li><a href="https://works.kuboes.workers.dev/">works — 一枚刷り</a>。HTML一枚にCSSもJSも詰めた、墨と朱と生成りの三色のページ。</li>
-<li><a href="https://music-site.kuboes.workers.dev/">音を、つくる。｜MUSIC COMPOSER</a>。作曲家のポートフォリオサイト。作・編曲、作品一覧、ディスコグラフィ。</li>
-</ul>
-<p>どっちもQwen4が作った。</p>
-<h2>FreeTokenはやめた</h2>
-<p>FreeTokenはやめた。使うべきではない。</p>
-<h2>未検証</h2>
-<ul>
-<li>Strataの128K実埋め時の挙動</li>
-<li>Hakua/Sisyphbaousの実機測定（SASSがsm_86/sm_120向けで4060のsm_89対象外、IQ2系で品質低下のため優先度低）</li>
-<li>IQ4_XSの実速度</li>
-<li>定常 50 tok/s への低下の原因切り分け（--tune quick の再調整は未実施。strata bench による 128K 再測定は実施済み）</li>
-<li>Compact の strata tune による再チューニング（未実施。26.5% という VRAM 配分が根本なので 3 倍は詰まらないと判断）</li>
-<li>reasoning_effort を下げた場合の速度・体感（--condition medium での再ベンチは未実施）</li>
-</ul>
-<h2>注意</h2>
-<p>数字は全部自分の環境での実測で、きれいなベンチマークじゃない。測り方も条件も一回きり。</p>
-
-  <p class="tags">タグ: <a href="/tag/LLM/">LLM</a> <a href="/tag/GPU/">GPU</a></p>
-  <p class="related">関連: <a href="/2026-11-15-ornith-fedora-40tps/">Fedoraで40 tok/s、69kで30 tok/s：Ornith 35Bを128kで回す話</a> / <a href="/2026-11-08-ornith-wsl-fedora/">WSLで20 tok/s、Fedoraで30 tok/s：Ornith 35Bを128kで回す話</a> / <a href="/2026-11-06-google-ai-pro/">Google AI Proを2年0円で取る自動化を回してみた</a> / <a href="/2026-11-04-freetoken-wsl/">WSL2 に 35B のローカル推論環境を足した</a> / <a href="/2026-11-01-ft-test/">35B の MoE を 8GB の GPU で動かして、上限を確定させた</a></p>
-  <p class="prevnext">&laquo; 新しい記事: <a href="/2026-12-20-metrolist/">結局metrolistにした</a> / 古い記事: <a href="/2026-11-15-ornith-fedora-40tps/">Fedoraで40 tok/s、69kで30 tok/s：Ornith 35Bを128kで回す話</a> &raquo;</p>
-</article>
-<section class="comments" id="comments" data-slug="2026-12-06-strata-qwen4-55tps">
-  <h2>コメント</h2>
-  <div id="comment-list"><p class="comment-none">読み込み中</p></div>
-  <form id="comment-form">
-    <input name="name" maxlength="30" placeholder="名前（省略可）">
-    <textarea name="body" maxlength="1000" rows="3" placeholder="コメント" required></textarea>
-    <button type="submit">書く</button>
-  </form>
-</section>
+<p>Compact は専門家 8 GiB のうち 26.5% しか VRAM に載らず、残りを毎トークン RAM から引く。GGUF 側は専門家キャッシュのヒット率が約 50% あったため、必要 VRAM は大きくても実際の転送量が少なく済んでいた。さらに PLE が Q8_0（20.3 GiB）で RAM 側も重い。</p><p>VRAM 必要量 14.1 GiB vs 26.9 GiB だから Compact が有利、という見立ては外れ。8GB では GGUF のほうが速い。Balanced/Ultra はさらに VRAM を食うので論外。</p><p>品質で区別する件: 品質優先 = 今の <code>qwen4-128k</code>（Q4_K_XL、50 tok/s）が速度も上なので、実質これ一択。<code>qwen4-compact</code> プリセットは保存済み（<code>strata runtime start --profile launch-qwen4-compact</code> で切替可）だが、8GB では使う理由がない。</p><p>サーバーは停止、VRAM 1119 MiB。ディスクは Compact 一式で 47 GB 消費（空き 167.1 GB）。不要なら削除可。</p><h2>追記：strata bench の正式測定（12/07）</h2><p><code>strata bench</code> を回した。3分51秒、21/21 リクエスト成功、失敗 0。128K 設定、中央値：</p><table><thead><tr><th>ケース</th><th>prefill</th><th>decode</th><th>TTFT</th><th>合計</th></tr></thead><tbody><tr><td>short（約80 tok）</td><td>—</td><td>48.2（45.1–49.3）</td><td>0.83s</td><td>11.4s</td></tr><tr><td>prompt 4K</td><td>928 tok/s</td><td>44.0（43.4–49.1）</td><td>4.42s</td><td>16.0s</td></tr><tr><td>prompt 16K</td><td>1000 tok/s</td><td>45.7（42.5–47.1）</td><td>16.42s</td><td>27.5s</td></tr></tbody></table><p>prefill の実力は約 1000 tok/s。前にログから拾った 300〜460 tok/s は会話キャッシュ再利用時の値だった。decode は文脈が伸びても 44〜48 tok/s でほぼ横ばい。専門家キャッシュが効いている。</p><p>品質チェックは 10/12 合格。落ちたのは I2 と R4、「JSON を 1 個だけ返す」指示に沿わず前後に文章が付いた。ツール呼び出し 4/4、検索 3/4、指示 3/4 は合格。</p><p>注意：ベンチは reasoning_effort xhigh・512 トークン上限で実行。性能リクエストは全部「上限到達（思考中に切れた）」なので、合計は回答完了までの時間ではなく上限までの時間。4K では最初の回答まで 14.7 秒かかっている（xhigh の思考が長い）。opencode で体感が重いなら reasoning_effort を medium/low に下げるのが効く。</p><p>モデルファイルは SATA SSD（TOSHIBA THNSNJ512GCSU）上。専門家の読み出しが絡むので、NVMe に移すと底上げの余地あり。</p><p>レポート：<code>D:\code\bench-results\2026-12-07-standard-rtx-4060-64c4e377\README.md</code>（詳細は outputs.jsonl）。ベンチ後サーバーは停止、VRAM 1015 MiB。</p><h2>Qwen4が作った例</h2><ul><li><a href="https://works.kuboes.workers.dev/">works — 一枚刷り</a>。HTML一枚にCSSもJSも詰めた、墨と朱と生成りの三色のページ。</li><li><a href="https://music-site.kuboes.workers.dev/">音を、つくる。｜MUSIC COMPOSER</a>。作曲家のポートフォリオサイト。作・編曲、作品一覧、ディスコグラフィ。</li></ul><p>どっちもQwen4が作った。</p><h2>FreeTokenはやめた</h2><p>FreeTokenはやめた。使うべきではない。</p><h2>未検証</h2><ul><li>Strataの128K実埋め時の挙動</li><li>Hakua/Sisyphbaousの実機測定（SASSがsm_86/sm_120向けで4060のsm_89対象外、IQ2系で品質低下のため優先度低）</li><li>IQ4_XSの実速度</li><li>定常 50 tok/s への低下の原因切り分け（--tune quick の再調整は未実施。strata bench による 128K 再測定は実施済み）</li><li>Compact の strata tune による再チューニング（未実施。26.5% という VRAM 配分が根本なので 3 倍は詰まらないと判断）</li><li>reasoning_effort を下げた場合の速度・体感（--condition medium での再ベンチは未実施）</li></ul><h2>注意</h2><p>数字は全部自分の環境での実測で、きれいなベンチマークじゃない。測り方も条件も一回きり。</p><p class="tags">タグ: <a href="/tag/LLM/">LLM</a><a href="/tag/GPU/">GPU</a></p><p class="related">関連: <a href="/2026-11-15-ornith-fedora-40tps/">Fedoraで40 tok/s、69kで30 tok/s：Ornith 35Bを128kで回す話</a> / <a href="/2026-11-08-ornith-wsl-fedora/">WSLで20 tok/s、Fedoraで30 tok/s：Ornith 35Bを128kで回す話</a> / <a href="/2026-11-06-google-ai-pro/">Google AI Proを2年0円で取る自動化を回してみた</a> / <a href="/2026-11-04-freetoken-wsl/">WSL2 に 35B のローカル推論環境を足した</a> / <a href="/2026-11-01-ft-test/">35B の MoE を 8GB の GPU で動かして、上限を確定させた</a></p><p class="prevnext">&laquo; 新しい記事: <a href="/2026-12-20-metrolist/">結局metrolistにした</a> / 古い記事: <a href="/2026-11-15-ornith-fedora-40tps/">Fedoraで40 tok/s、69kで30 tok/s：Ornith 35Bを128kで回す話</a> &raquo;</p></article><section class="comments" id="comments" data-slug="2026-12-06-strata-qwen4-55tps"><h2>コメント</h2><div id="comment-list"><p class="comment-none">読み込み中</p></div><form id="comment-form"><input name="name" maxlength="30" placeholder="名前（省略可）">
+<textarea name="body" maxlength="1000" rows="3" placeholder="コメント" required></textarea>
+<button type="submit">書く</button></form></section>
 <script src="/comments.js" defer></script>
-<p class="back"><a href="/">&laquo; 記事一覧へ戻る</a></p>
-</main>
-<aside class="side">
-
-  <button id="theme-toggle" class="theme-toggle" type="button">ダークにする</button>
-
-  <h3>プロフィール</h3>
-  <p>
-    名前：kubobeem<br>
-    学生。電子工作とプログラムと音楽。<br>
-    更新は気分。
-  </p>
-
-  <h3>このブログについて</h3>
-  <p>
-    記事は <code>posts/</code> の下の markdown ファイルです。
-  </p>
-
-  <h3>サイト</h3>
-  <ul>
-    <li><a href="https://kubobeem.me/">kubobeem.me</a></li>
-    <li><a href="https://kubobeem.tech/">kubobeem.tech</a></li>
-    <li><a href="https://kuboes.ninja/">kuboes.ninja</a></li>
-  </ul>
-
-  <h3>カテゴリ</h3>
-  <ul id="taglist"><!-- TAGS:START --><li><a href="/tag/LLM/">LLM</a> (8)</li><li><a href="/tag/%E9%9B%BB%E5%AD%90%E5%B7%A5%E4%BD%9C/">電子工作</a> (7)</li><li><a href="/tag/ESP32/">ESP32</a> (4)</li><li><a href="/tag/Android/">Android</a> (3)</li><li><a href="/tag/GPU/">GPU</a> (3)</li><li><a href="/tag/MIDI/">MIDI</a> (3)</li><li><a href="/tag/%E3%81%93%E3%81%AE%E3%83%96%E3%83%AD%E3%82%B0/">このブログ</a> (3)</li><li><a href="/tag/FreeToken/">FreeToken</a> (2)</li><li><a href="/tag/Linux/">Linux</a> (2)</li><li><a href="/tag/X/">X</a> (2)</li><li><a href="/tag/opencode/">opencode</a> (2)</li><li><a href="/tag/%E3%82%B0%E3%83%A9%E3%83%95%E3%82%A3%E3%83%83%E3%82%AF%E3%82%B9/">グラフィックス</a> (2)</li><li><a href="/tag/%E5%8B%95%E7%94%BB/">動画</a> (2)</li><li><a href="/tag/%E8%87%AA%E5%8B%95%E5%8C%96/">自動化</a> (2)</li><!-- TAGS:END --></ul>
-
-  <h3>アクセスカウンタ</h3>
-  <p class="counter"><img data-src="https://count.getloli.com/@kubobeem?name=kubobeem&amp;theme=random&amp;padding=7&amp;offset=0&amp;align=top&amp;scale=1&amp;pixelated=1&amp;darkmode=auto" alt="アクセスカウンタ" loading="lazy" decoding="async"></p>
-
-  <h3>リンク</h3>
-  <ul>
-    <li><a href="/">記事一覧</a></li>
-    <li><a href="https://github.com/kubobeem">GitHub</a></li>
-    <li><a href="https://x.com/qa_a_aa">X (@qa_a_aa)</a></li>
-  </ul>
-
-</aside>
-</div>
-<footer>
-  Copyright (C) 2026 kubobeem. All rights reserved.
-</footer>
-</div>
+<p class="back"><a href="/">&laquo; 記事一覧へ戻る</a></p></main><aside class="side"><button id="theme-toggle" class="theme-toggle" type="button">ダークにする</button><h3>プロフィール</h3><p>
+名前：kubobeem<br>
+学生。電子工作とプログラムと音楽。<br>
+更新は気分。
+</p><h3>このブログについて</h3><p>
+記事は <code>posts/</code> の下の markdown ファイルです。
+</p><h3>サイト</h3><ul><li><a href="https://kubobeem.me/">kubobeem.me</a></li><li><a href="https://kubobeem.tech/">kubobeem.tech</a></li><li><a href="https://kuboes.ninja/">kuboes.ninja</a></li></ul><h3>カテゴリ</h3><ul id="taglist"><!-- TAGS:START --><li><a href="/tag/LLM/">LLM</a> (8)</li><li><a href="/tag/%E9%9B%BB%E5%AD%90%E5%B7%A5%E4%BD%9C/">電子工作</a> (7)</li><li><a href="/tag/ESP32/">ESP32</a> (4)</li><li><a href="/tag/Android/">Android</a> (3)</li><li><a href="/tag/GPU/">GPU</a> (3)</li><li><a href="/tag/MIDI/">MIDI</a> (3)</li><li><a href="/tag/%E3%81%93%E3%81%AE%E3%83%96%E3%83%AD%E3%82%B0/">このブログ</a> (3)</li><li><a href="/tag/FreeToken/">FreeToken</a> (2)</li><li><a href="/tag/Linux/">Linux</a> (2)</li><li><a href="/tag/X/">X</a> (2)</li><li><a href="/tag/opencode/">opencode</a> (2)</li><li><a href="/tag/%E3%82%B0%E3%83%A9%E3%83%95%E3%82%A3%E3%83%83%E3%82%AF%E3%82%B9/">グラフィックス</a> (2)</li><li><a href="/tag/%E5%8B%95%E7%94%BB/">動画</a> (2)</li><li><a href="/tag/%E8%87%AA%E5%8B%95%E5%8C%96/">自動化</a> (2)</li><!-- TAGS:END --></ul><h3>アクセスカウンタ</h3><p class="counter"><img data-src="https://count.getloli.com/@kubobeem?name=kubobeem&amp;theme=random&amp;padding=7&amp;offset=0&amp;align=top&amp;scale=1&amp;pixelated=1&amp;darkmode=auto" alt="アクセスカウンタ" loading="lazy" decoding="async"></p><h3>リンク</h3><ul><li><a href="/">記事一覧</a></li><li><a href="https://github.com/kubobeem">GitHub</a></li><li><a href="https://x.com/qa_a_aa">X (@qa_a_aa)</a></li></ul></aside></div><footer>
+Copyright (C) 2026 kubobeem. All rights reserved.
+</footer></div>
 <script>
 (function(){var r=document.documentElement,b=document.getElementById('theme-toggle');
 function isDark(){return r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;}
@@ -336,5 +57,4 @@ setTimeout(function(){document.querySelectorAll(".counter img[data-src]").forEac
 <script type="speculationrules">
 {"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}
 </script>
-</body>
-</html>
+</body></html>
