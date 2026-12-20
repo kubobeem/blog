@@ -1,6 +1,5 @@
 # vmどっちも死んじゃったからrustxngは終わりだは！
 
-<!-- tags: このブログ -->
 <!-- desc: RustXNGを置いてたVMが2台とも死んだので、search.kubobeem.techは停止。kuboes.ninjaはリンク集にした。 -->
 
 search.kubobeem.techで公開してたrustxng
