@@ -1,6 +1,6 @@
 # 結局metrolistにした
 
-<!-- tags: 音楽, Android -->
+<!-- tags: Android -->
 <!-- desc: OuterTuneがサ終してArchiveTuneに移ったけど、最近調子が悪いのでMetrolistにした。機能は大して同じ。 -->
 
 珍しく新記事

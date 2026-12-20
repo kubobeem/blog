@@ -5,7 +5,7 @@
   <link>https://kubobeem.tech/</link>
   <description>思ったことをだらだら書くだけのブログ。電子工作とプログラムと音楽。</description>
   <language>ja</language>
-  <lastBuildDate>Sun, 20 Dec 2026 20:31:30 +0900</lastBuildDate>
+  <lastBuildDate>Sun, 20 Dec 2026 20:36:03 +0900</lastBuildDate>
   <atom:link href="https://kubobeem.tech/feed.xml" rel="self" type="application/rss+xml" />
   <image>
     <url>https://kubobeem.tech/images/og.png</url>
@@ -17,7 +17,6 @@
     <link>https://kubobeem.tech/2026-12-20-metrolist/</link>
     <guid isPermaLink="false">https://kubobeem.tech/2026-12-20-metrolist/</guid>
     <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
-    <category>音楽</category>
     <category>Android</category>
     <description>珍しく新記事</description>
     <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>珍しく新記事</p>]]></content:encoded>
@@ -31,7 +30,6 @@
     <pubDate>Sun, 06 Dec 2026 00:00:00 +0900</pubDate>
     <category>LLM</category>
     <category>GPU</category>
-    <category>Strata</category>
     <description>同じ重み、同じ128Kコンテキスト、同じRTX 4060 8GBで比べた。Qwen4-35B-A3B（UD-Q4_K_XL）で、Strata 0.2.28が55.2 tok/s出た。llama.cppの2.3倍。</description>
     <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>同じ重み、同じ128Kコンテキスト、同じRTX 4060 8GBで比べた。Qwen4-35B-A3B（UD-Q4_K_XL）で、Strata 0.2.28が55.2 tok/s出た。llama.cppの2.3倍。</p>]]></content:encoded>
     <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
@@ -69,7 +67,6 @@
     <guid isPermaLink="false">https://kubobeem.tech/2026-11-06-google-ai-pro/</guid>
     <pubDate>Fri, 06 Nov 2026 00:00:00 +0900</pubDate>
     <category>LLM</category>
-    <category>Google</category>
     <category>自動化</category>
     <description>Xで見かけた「Google AI Pro（5TB）を2年0円で取る自動化」を、余り垢で回してみた話。2026-11-06 17:44時点でStep 4まで来た。まだ完了じゃない。Step 5の自動解約と検証が残ってる。</description>
     <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/2026-11-06-ai-pro-accounts.jpg" alt=""></p><p>Xで見かけた「Google AI Pro（5TB）を2年0円で取る自動化」を、余り垢で回してみた話。2026-11-06 17:44時点でStep 4まで来た。まだ完了じゃない。Step 5の自動解約と検証が残ってる。</p>]]></content:encoded>
@@ -82,7 +79,6 @@
     <guid isPermaLink="false">https://kubobeem.tech/2026-11-04-opencode-interviewer/</guid>
     <pubDate>Wed, 04 Nov 2026 00:00:00 +0900</pubDate>
     <category>opencode</category>
-    <category>開発環境</category>
     <description>この記事は「opencodeこれあると便利1選 /interviewer みたいな感じで」という依頼から始まった。要するに「interviewer が便利だった話を書いて」としか言っていない。何を書くかは何も決まっていない状態だった。</description>
     <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>この記事は「opencodeこれあると便利1選 /interviewer みたいな感じで」という依頼から始まった。要するに「interviewer が便利だった話を書いて」としか言っていない。何を書くかは何も決まっていない状態だった。</p>]]></content:encoded>
     <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
@@ -124,23 +120,10 @@
     <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
   </item>
   <item>
-    <title>「You are an idiot」のパロディを自分のドメインで公開した</title>
-    <link>https://kubobeem.tech/2026-10-31-kubokubo2/</link>
-    <guid isPermaLink="false">https://kubobeem.tech/2026-10-31-kubokubo2/</guid>
-    <pubDate>Sat, 31 Oct 2026 00:00:00 +0900</pubDate>
-    <category>ネタ</category>
-    <category>Web</category>
-    <description>2000年代の定番いたずらページ「You are an idiot」のパロディを作って Cloudflare Pages に出した。全画面の動画、止まらない音楽、跳ね回るウィンドウ、勝手に増えるポップアップ。要するに迷惑なだけのサイト。</description>
-    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>2000年代の定番いたずらページ「You are an idiot」のパロディを作って Cloudflare Pages に出した。全画面の動画、止まらない音楽、跳ね回るウィンドウ、勝手に増えるポップアップ。要するに迷惑なだけのサイト。</p>]]></content:encoded>
-    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
-    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
-  </item>
-  <item>
     <title>1990年代風の個人ページを作った</title>
     <link>https://kubobeem.tech/2026-10-31-homepage/</link>
     <guid isPermaLink="false">https://kubobeem.tech/2026-10-31-homepage/</guid>
     <pubDate>Sat, 31 Oct 2026 00:00:00 +0900</pubDate>
-    <category>Web</category>
     <description>自分のサイトがプレースホルダーのまま数年放置されていたので、開き直って作り直した。狙いは 90 年代のインターネット。白い背景に細い枠、ベベルボタン、点滅する文字。</description>
     <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>自分のサイトがプレースホルダーのまま数年放置されていたので、開き直って作り直した。狙いは 90 年代のインターネット。白い背景に細い枠、ベベルボタン、点滅する文字。</p>]]></content:encoded>
     <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
@@ -224,7 +207,6 @@
     <guid isPermaLink="false">https://kubobeem.tech/2026-10-25-llama-bench/</guid>
     <pubDate>Sun, 25 Oct 2026 00:00:00 +0900</pubDate>
     <category>LLM</category>
-    <category>ローカルLLM</category>
     <description>~/bin の llama-server / llama-cli / llama-bench を b11870（v0.7.0 / commit 74bca3950）に入れ替えた。ついでに「なんか遅くなった」の原因を実測で切り分けた。</description>
     <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>~/bin の llama-server / llama-cli / llama-bench を b11870（v0.7.0 / commit 74bca3950）に入れ替えた。ついでに「なんか遅くなった」の原因を実測で切り分けた。</p>]]></content:encoded>
     <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
@@ -270,7 +252,6 @@
     <guid isPermaLink="false">https://kubobeem.tech/2026-10-21-nanochat-ja/</guid>
     <pubDate>Wed, 21 Oct 2026 00:00:00 +0900</pubDate>
     <category>LLM</category>
-    <category>機械学習</category>
     <description>nanochat を fork して、日本語に寄せた小型モデルを作った。名前は nano-ja。合成データ作りから、tokenizer、pretrain、SFT、GGUF 化、WebGPU のデモ公開まで一通り通した。</description>
     <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>nanochat を fork して、日本語に寄せた小型モデルを作った。名前は nano-ja。合成データ作りから、tokenizer、pretrain、SFT、GGUF 化、WebGPU のデモ公開まで一通り通した。</p>]]></content:encoded>
     <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
@@ -315,7 +296,6 @@
     <guid isPermaLink="false">https://kubobeem.tech/2026-09-14-x-bot-oss/</guid>
     <pubDate>Mon, 14 Sep 2026 00:00:00 +0900</pubDate>
     <category>X</category>
-    <category>ツール</category>
     <description>自分用に作っていた X の bot 運用（投稿・いいね・RT・返信）を、誰でも使えるパッケージ x-bot に整理して GitHub に出した。CLI は xbot。</description>
     <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>自分用に作っていた X の bot 運用（投稿・いいね・RT・返信）を、誰でも使えるパッケージ x-bot に整理して GitHub に出した。CLI は xbot。</p>]]></content:encoded>
     <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
@@ -339,7 +319,6 @@
     <guid isPermaLink="false">https://kubobeem.tech/2026-09-12-ascii-video-player/</guid>
     <pubDate>Sat, 12 Sep 2026 00:00:00 +0900</pubDate>
     <category>グラフィックス</category>
-    <category>ターミナル</category>
     <description>ascii-video-player という、YouTube の動画を ASCII アートにしてターミナルで流すツールを fork して、トゥルーカラー対応を入れた。</description>
     <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>ascii-video-player という、YouTube の動画を ASCII アートにしてターミナルで流すツールを fork して、トゥルーカラー対応を入れた。</p>]]></content:encoded>
     <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
@@ -350,7 +329,6 @@
     <link>https://kubobeem.tech/2026-08-30-minimax-h3/</link>
     <guid isPermaLink="false">https://kubobeem.tech/2026-08-30-minimax-h3/</guid>
     <pubDate>Sun, 30 Aug 2026 00:00:00 +0900</pubDate>
-    <category>生成AI</category>
     <category>動画</category>
     <description>RTX 4060 8GB で ComfyUI + MiniMax H3（w4a8）を動かして、生成時間を詰めた。結論から言うと 3.2 倍になった。</description>
     <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>RTX 4060 8GB で ComfyUI + MiniMax H3（w4a8）を動かして、生成時間を詰めた。結論から言うと 3.2 倍になった。</p>]]></content:encoded>
@@ -363,7 +341,6 @@
     <guid isPermaLink="false">https://kubobeem.tech/2026-08-28-shogun/</guid>
     <pubDate>Fri, 28 Aug 2026 00:00:00 +0900</pubDate>
     <category>opencode</category>
-    <category>マルチエージェント</category>
     <description>Zenn で流行っていた multi-agent-shogun（Claude Code 用のマルチエージェント）を、WSL なしの Windows ネイティブで動かした。将軍＋軍師＋足軽の構成を PowerShell で組み直して、D:\code\opencode-shogun に置いた。</description>
     <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>Zenn で流行っていた multi-agent-shogun（Claude Code 用のマルチエージェント）を、WSL なしの Windows ネイティブで動かした。将軍＋軍師＋足軽の構成を PowerShell で組み直して、D:\code\opencode-shogun に置いた。</p>]]></content:encoded>
     <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />

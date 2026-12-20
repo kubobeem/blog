@@ -10,7 +10,6 @@
   "file": "posts/2026-12-20-metrolist.md",
   "title": "結局metrolistにした",
   "tags": [
-   "音楽",
    "Android"
   ]
  },
@@ -19,8 +18,7 @@
   "title": "Windowsで55 tok/s：StrataでQwen4 35Bがllama.cppの2.3倍",
   "tags": [
    "LLM",
-   "GPU",
-   "Strata"
+   "GPU"
   ]
  },
  {
@@ -46,7 +44,6 @@
   "title": "Google AI Proを2年0円で取る自動化を回してみた",
   "tags": [
    "LLM",
-   "Google",
    "自動化"
   ]
  },
@@ -54,8 +51,7 @@
   "file": "posts/2026-11-04-opencode-interviewer.md",
   "title": "opencode これあると便利1選：曖昧な依頼を先に仕様にしてくれる interviewer",
   "tags": [
-   "opencode",
-   "開発環境"
+   "opencode"
   ]
  },
  {
@@ -82,19 +78,9 @@
   ]
  },
  {
-  "file": "posts/2026-10-31-kubokubo2.md",
-  "title": "「You are an idiot」のパロディを自分のドメインで公開した",
-  "tags": [
-   "ネタ",
-   "Web"
-  ]
- },
- {
   "file": "posts/2026-10-31-homepage.md",
   "title": "1990年代風の個人ページを作った",
-  "tags": [
-   "Web"
-  ]
+  "tags": []
  },
  {
   "file": "posts/2026-10-30-midi-burn.md",
@@ -148,8 +134,7 @@
   "file": "posts/2026-10-25-llama-bench.md",
   "title": "ローカル LLM 環境を b11870 に総入れ替えして、速度の上限を測った",
   "tags": [
-   "LLM",
-   "ローカルLLM"
+   "LLM"
   ]
  },
  {
@@ -178,8 +163,7 @@
   "file": "posts/2026-10-21-nanochat-ja.md",
   "title": "日本語だけで学習した 49M のモデルを一晩で作った",
   "tags": [
-   "LLM",
-   "機械学習"
+   "LLM"
   ]
  },
  {
@@ -207,8 +191,7 @@
   "file": "posts/2026-09-14-x-bot-oss.md",
   "title": "X の bot 運用を OSS パッケージにまとめた",
   "tags": [
-   "X",
-   "ツール"
+   "X"
   ]
  },
  {
@@ -223,15 +206,13 @@
   "file": "posts/2026-09-12-ascii-video-player.md",
   "title": "ターミナルで YouTube を ASCII 再生するツールに色を足した",
   "tags": [
-   "グラフィックス",
-   "ターミナル"
+   "グラフィックス"
   ]
  },
  {
   "file": "posts/2026-08-30-minimax-h3.md",
   "title": "8GB の GPU で動画生成を 176 秒から 55 秒にした",
   "tags": [
-   "生成AI",
    "動画"
   ]
  },
@@ -239,8 +220,7 @@
   "file": "posts/2026-08-28-shogun.md",
   "title": "WSL なしで「AI 部下10人」を Windows ネイティブに移植した",
   "tags": [
-   "opencode",
-   "マルチエージェント"
+   "opencode"
   ]
  }
 ]

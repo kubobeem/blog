@@ -1,6 +1,6 @@
 # opencode これあると便利1選：曖昧な依頼を先に仕様にしてくれる interviewer
 
-<!-- tags: opencode, 開発環境 -->
+<!-- tags: opencode -->
 
 この記事は「opencodeこれあると便利1選 /interviewer みたいな感じで」という依頼から始まった。要するに「interviewer が便利だった話を書いて」としか言っていない。何を書くかは何も決まっていない状態だった。
 
