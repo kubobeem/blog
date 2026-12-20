@@ -5,13 +5,26 @@
   <link>https://kubobeem.tech/</link>
   <description>思ったことをだらだら書くだけのブログ。電子工作とプログラムと音楽。</description>
   <language>ja</language>
-  <lastBuildDate>Sun, 20 Dec 2026 20:50:40 +0900</lastBuildDate>
+  <lastBuildDate>Sun, 20 Dec 2026 21:05:41 +0900</lastBuildDate>
   <atom:link href="https://kubobeem.tech/feed.xml" rel="self" type="application/rss+xml" />
   <image>
     <url>https://kubobeem.tech/images/og.png</url>
     <title>日々のメモ</title>
     <link>https://kubobeem.tech/</link>
   </image>
+  <item>
+    <title>vmどっちも死んじゃったからrustxngは終わりだは！</title>
+    <link>https://kubobeem.tech/2026-12-20-rustxng-owari/</link>
+    <guid isPermaLink="false">https://kubobeem.tech/2026-12-20-rustxng-owari/</guid>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+    <category>このブログ</category>
+    <description>search.kubobeem.techで公開してたrustxng
+置き場所はvm2台で、片方が死んでももう片方が受ける形にしてた</description>
+    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>search.kubobeem.techで公開してたrustxng
+置き場所はvm2台で、片方が死んでももう片方が受ける形にしてた</p>]]></content:encoded>
+    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
+    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
+  </item>
   <item>
     <title>結局metrolistにした</title>
     <link>https://kubobeem.tech/2026-12-20-metrolist/</link>

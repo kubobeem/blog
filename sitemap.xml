@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://kubobeem.tech/</loc></url>
   <url><loc>https://kubobeem.tech/pin-about/</loc></url>
+  <url><loc>https://kubobeem.tech/2026-12-20-rustxng-owari/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://kubobeem.tech/2026-12-20-metrolist/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://kubobeem.tech/2026-12-06-strata-qwen4-55tps/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://kubobeem.tech/2026-11-15-ornith-fedora-40tps/</loc><lastmod>2026-11-15</lastmod></url>
@@ -34,10 +35,10 @@
   <url><loc>https://kubobeem.tech/tag/LLM/</loc></url>
   <url><loc>https://kubobeem.tech/tag/%E9%9B%BB%E5%AD%90%E5%B7%A5%E4%BD%9C/</loc></url>
   <url><loc>https://kubobeem.tech/tag/ESP32/</loc></url>
+  <url><loc>https://kubobeem.tech/tag/%E3%81%93%E3%81%AE%E3%83%96%E3%83%AD%E3%82%B0/</loc></url>
   <url><loc>https://kubobeem.tech/tag/Android/</loc></url>
   <url><loc>https://kubobeem.tech/tag/GPU/</loc></url>
   <url><loc>https://kubobeem.tech/tag/MIDI/</loc></url>
-  <url><loc>https://kubobeem.tech/tag/%E3%81%93%E3%81%AE%E3%83%96%E3%83%AD%E3%82%B0/</loc></url>
   <url><loc>https://kubobeem.tech/tag/FreeToken/</loc></url>
   <url><loc>https://kubobeem.tech/tag/Linux/</loc></url>
   <url><loc>https://kubobeem.tech/tag/X/</loc></url>
