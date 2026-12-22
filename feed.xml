@@ -5,13 +5,25 @@
   <link>https://kubobeem.tech/</link>
   <description>思ったことをだらだら書くだけのブログ。電子工作とプログラムと音楽。</description>
   <language>ja</language>
-  <lastBuildDate>Mon, 21 Dec 2026 20:38:55 +0900</lastBuildDate>
+  <lastBuildDate>Tue, 22 Dec 2026 22:27:11 +0900</lastBuildDate>
   <atom:link href="https://kubobeem.tech/feed.xml" rel="self" type="application/rss+xml" />
   <image>
     <url>https://kubobeem.tech/images/og.png</url>
     <title>日々のメモ</title>
     <link>https://kubobeem.tech/</link>
   </image>
+  <item>
+    <title>足立レイをbrainfuckで学習してbrainfuckで喋らせる</title>
+    <link>https://kubobeem.tech/2026-12-21-adachi-bf/</link>
+    <guid isPermaLink="false">https://kubobeem.tech/2026-12-21-adachi-bf/</guid>
+    <pubDate>Mon, 21 Dec 2026 00:00:00 +0900</pubDate>
+    <description>adachidb.netに足立レイの投稿が43,389件あるので、それでマルコフ連鎖を学習させた
+ただし学習も生成もbrainfuckでやる</description>
+    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>adachidb.netに足立レイの投稿が43,389件あるので、それでマルコフ連鎖を学習させた
+ただし学習も生成もbrainfuckでやる</p>]]></content:encoded>
+    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
+    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
+  </item>
   <item>
     <title>vmどっちも死んじゃったからrustxngは終わりだは！</title>
     <link>https://kubobeem.tech/2026-12-20-rustxng-owari/</link>
