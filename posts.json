@@ -7,6 +7,11 @@
   ]
  },
  {
+  "file": "posts/2026-12-23-strata-vs-delta-hydragen.md",
+  "title": "StrataとDelta-HydraGen、RTX 4060 8GBでどっちが速いか試した",
+  "tags": []
+ },
+ {
   "file": "posts/2026-12-21-adachi-bf.md",
   "title": "足立レイをbrainfuckで学習してbrainfuckで喋らせる",
   "tags": []

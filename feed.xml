@@ -5,13 +5,23 @@
   <link>https://kubobeem.tech/</link>
   <description>思ったことをだらだら書くだけのブログ。電子工作とプログラムと音楽。</description>
   <language>ja</language>
-  <lastBuildDate>Tue, 22 Dec 2026 22:27:11 +0900</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 13:49:25 +0900</lastBuildDate>
   <atom:link href="https://kubobeem.tech/feed.xml" rel="self" type="application/rss+xml" />
   <image>
     <url>https://kubobeem.tech/images/og.png</url>
     <title>日々のメモ</title>
     <link>https://kubobeem.tech/</link>
   </image>
+  <item>
+    <title>StrataとDelta-HydraGen、RTX 4060 8GBでどっちが速いか試した</title>
+    <link>https://kubobeem.tech/2026-12-23-strata-vs-delta-hydragen/</link>
+    <guid isPermaLink="false">https://kubobeem.tech/2026-12-23-strata-vs-delta-hydragen/</guid>
+    <pubDate>Wed, 23 Dec 2026 00:00:00 +0900</pubDate>
+    <description>XでDelta-HydraGenのベンチ投稿を見た。Qwen4-35B-A3BでRTX 4070 Ti 10GB制限113.8 tok/s、投稿者自身「Strataとの比較が見たい」と締めていた。同じGGUFで比べた。</description>
+    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>XでDelta-HydraGenのベンチ投稿を見た。Qwen4-35B-A3BでRTX 4070 Ti 10GB制限113.8 tok/s、投稿者自身「Strataとの比較が見たい」と締めていた。同じGGUFで比べた。</p>]]></content:encoded>
+    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
+    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
+  </item>
   <item>
     <title>足立レイをbrainfuckで学習してbrainfuckで喋らせる</title>
     <link>https://kubobeem.tech/2026-12-21-adachi-bf/</link>
