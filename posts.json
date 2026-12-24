@@ -210,13 +210,6 @@
   ]
  },
  {
-  "file": "posts/2026-10-20-markdown-memo.md",
-  "title": "記事の書き方メモ",
-  "tags": [
-   "このブログ"
-  ]
- },
- {
   "file": "posts/2026-09-29-aether.md",
   "title": "シェーダーパックを書いていて、コンパイルが通る嘘に負けた",
   "tags": [
