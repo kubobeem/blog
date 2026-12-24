@@ -5,7 +5,7 @@
   <link>https://kubobeem.tech/</link>
   <description>思ったことをだらだら書くだけのブログ。電子工作とプログラムと音楽。</description>
   <language>ja</language>
-  <lastBuildDate>Thu, 24 Dec 2026 21:34:47 +0900</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 22:06:17 +0900</lastBuildDate>
   <atom:link href="https://kubobeem.tech/feed.xml" rel="self" type="application/rss+xml" />
   <image>
     <url>https://kubobeem.tech/images/og.png</url>
@@ -25,6 +25,20 @@
     <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>成人向けサイトを横断検索するやつを作ってた
 おもちも霊夢も、Museに付けた名前
 別々のアカウントで動いてる</p>]]></content:encoded>
+    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
+    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
+  </item>
+  <item>
+    <title>AIのクオーターを42%減らした</title>
+    <link>https://kubobeem.tech/2026-12-24-quota-setsuyaku/</link>
+    <guid isPermaLink="false">https://kubobeem.tech/2026-12-24-quota-setsuyaku/</guid>
+    <pubDate>Thu, 24 Dec 2026 00:00:00 +0900</pubDate>
+    <category>AI</category>
+    <category>Muse</category>
+    <description>Museの週間枠が、リセットまで4日残して70%まで行った
+このままだと死ぬので、内訳を測った</description>
+    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>Museの週間枠が、リセットまで4日残して70%まで行った
+このままだと死ぬので、内訳を測った</p>]]></content:encoded>
     <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
     <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
   </item>
