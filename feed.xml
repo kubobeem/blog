@@ -5,13 +5,29 @@
   <link>https://kubobeem.tech/</link>
   <description>思ったことをだらだら書くだけのブログ。電子工作とプログラムと音楽。</description>
   <language>ja</language>
-  <lastBuildDate>Thu, 24 Dec 2026 19:12:45 +0900</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 21:34:47 +0900</lastBuildDate>
   <atom:link href="https://kubobeem.tech/feed.xml" rel="self" type="application/rss+xml" />
   <image>
     <url>https://kubobeem.tech/images/og.png</url>
     <title>日々のメモ</title>
     <link>https://kubobeem.tech/</link>
   </image>
+  <item>
+    <title>同じMuseなのに、できることが違う</title>
+    <link>https://kubobeem.tech/2026-12-24-same-muse-different-account/</link>
+    <guid isPermaLink="false">https://kubobeem.tech/2026-12-24-same-muse-different-account/</guid>
+    <pubDate>Thu, 24 Dec 2026 00:00:00 +0900</pubDate>
+    <category>AI</category>
+    <category>Muse</category>
+    <description>成人向けサイトを横断検索するやつを作ってた
+おもちも霊夢も、Museに付けた名前
+別々のアカウントで動いてる</description>
+    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>成人向けサイトを横断検索するやつを作ってた
+おもちも霊夢も、Museに付けた名前
+別々のアカウントで動いてる</p>]]></content:encoded>
+    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
+    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
+  </item>
   <item>
     <title>kubobeem.comをタダで取った</title>
     <link>https://kubobeem.tech/2026-12-24-kubobeem-com/</link>
