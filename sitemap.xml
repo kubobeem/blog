@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://kubobeem.tech/</loc></url>
   <url><loc>https://kubobeem.tech/pin-about/</loc></url>
+  <url><loc>https://kubobeem.tech/2026-12-25-ytdlp-cpp-v011/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://kubobeem.tech/2026-12-24-same-muse-different-account/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://kubobeem.tech/2026-12-24-quota-setsuyaku/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://kubobeem.tech/2026-12-24-kubobeem-com/</loc><lastmod>2026-12-24</lastmod></url>
@@ -52,4 +53,7 @@
   <url><loc>https://kubobeem.tech/tag/%E3%82%B0%E3%83%A9%E3%83%95%E3%82%A3%E3%83%83%E3%82%AF%E3%82%B9/</loc></url>
   <url><loc>https://kubobeem.tech/tag/%E5%8B%95%E7%94%BB/</loc></url>
   <url><loc>https://kubobeem.tech/tag/%E8%87%AA%E5%8B%95%E5%8C%96/</loc></url>
+  <url><loc>https://kubobeem.tech/tag/C%2B%2B/</loc></url>
+  <url><loc>https://kubobeem.tech/tag/yt-dlp/</loc></url>
+  <url><loc>https://kubobeem.tech/tag/%E9%96%8B%E7%99%BA/</loc></url>
 </urlset>
