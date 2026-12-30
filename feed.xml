@@ -5,13 +5,33 @@
   <link>https://kubobeem.tech/</link>
   <description>思ったことをだらだら書くだけのブログ。電子工作とプログラムと音楽。</description>
   <language>ja</language>
-  <lastBuildDate>Wed, 30 Dec 2026 00:41:22 +0900</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 08:17:23 +0900</lastBuildDate>
   <atom:link href="https://kubobeem.tech/feed.xml" rel="self" type="application/rss+xml" />
   <image>
     <url>https://kubobeem.tech/images/og.png</url>
     <title>日々のメモ</title>
     <link>https://kubobeem.tech/</link>
   </image>
+  <item>
+    <title>kuboes.ninjaにyaju.png 8.10GBを置いた</title>
+    <link>https://kubobeem.tech/2026-12-31-kuboes-ninja-yaju/</link>
+    <guid isPermaLink="false">https://kubobeem.tech/2026-12-31-kuboes-ninja-yaju/</guid>
+    <pubDate>Thu, 31 Dec 2026 00:00:00 +0900</pubDate>
+    <category>このブログ</category>
+    <category>Web</category>
+    <description>kuboes.ninjaが余ってた
+.meがプロフィール、.techがブログ、.comが後継
+ninjaは1年で死ぬ前提だし、本丸を置く場所じゃない
+じゃあ実験場でいいか、ということで
+トップにyaju.png 8.10GB viewerを置いた</description>
+    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>kuboes.ninjaが余ってた
+.meがプロフィール、.techがブログ、.comが後継
+ninjaは1年で死ぬ前提だし、本丸を置く場所じゃない
+じゃあ実験場でいいか、ということで
+トップにyaju.png 8.10GB viewerを置いた</p>]]></content:encoded>
+    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
+    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
+  </item>
   <item>
     <title>ytdlp.cpp v0.1.1、本家より速くなった</title>
     <link>https://kubobeem.tech/2026-12-25-ytdlp-cpp-v011/</link>
