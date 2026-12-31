@@ -5,13 +5,25 @@
   <link>https://kubobeem.tech/</link>
   <description>思ったことをだらだら書くだけのブログ。電子工作とプログラムと音楽。</description>
   <language>ja</language>
-  <lastBuildDate>Thu, 31 Dec 2026 08:17:23 +0900</lastBuildDate>
+  <lastBuildDate>Fri, 01 Jan 2027 01:54:26 +0900</lastBuildDate>
   <atom:link href="https://kubobeem.tech/feed.xml" rel="self" type="application/rss+xml" />
   <image>
     <url>https://kubobeem.tech/images/og.png</url>
     <title>日々のメモ</title>
     <link>https://kubobeem.tech/</link>
   </image>
+  <item>
+    <title>ゴミを生産した2026</title>
+    <link>https://kubobeem.tech/2027-01-01-gomi-2026/</link>
+    <guid isPermaLink="false">https://kubobeem.tech/2027-01-01-gomi-2026/</guid>
+    <pubDate>Fri, 01 Jan 2027 00:00:00 +0900</pubDate>
+    <category>このブログ</category>
+    <category>振り返り</category>
+    <description>2026終わった</description>
+    <content:encoded><![CDATA[<p><img src="https://kubobeem.tech/images/og.png" alt=""></p><p>2026終わった</p>]]></content:encoded>
+    <media:thumbnail url="https://kubobeem.tech/images/og.png" width="1280" height="720" />
+    <media:content url="https://kubobeem.tech/images/og.png" type="image/png" medium="image" width="1280" height="720" />
+  </item>
   <item>
     <title>kuboes.ninjaにyaju.png 8.10GBを置いた</title>
     <link>https://kubobeem.tech/2026-12-31-kuboes-ninja-yaju/</link>
